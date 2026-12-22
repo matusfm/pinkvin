@@ -2,8 +2,9 @@
 
 ![pinK.vin wordmark](assets/logo-a.png)
 
-**Pure CLI Linux with no GUI, not even optional.** A finished text desktop
-for old computers and small virtual machines, based on Alpine Linux.
+**Today's internet from the command line.** Pure CLI Linux with no GUI,
+not even optional. A finished text desktop for old computers and small
+virtual machines, based on Alpine Linux.
 Navy background, krill pink, a mint dot and a white K. The `|>` prompt is
 part of the logo: a text penguin you can type anywhere.
 

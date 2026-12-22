@@ -1,6 +1,7 @@
 # pinK.vin
 
-> Pure CLI Linux with no GUI, not even optional. A finished text desktop
+> Today's internet from the command line. Pure CLI Linux with no GUI,
+> not even optional. A finished text desktop
 > for old computers and small virtual machines, based on Alpine Linux.
 > Slovak diacritics from the first boot, LAN ethernet primary, wifi second.
 > Not a full replacement for the modern internet, proof that an old

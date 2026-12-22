@@ -82,6 +82,8 @@ your data, tested in virtual machines only, real old hardware not yet.**
 - [pinkvin-0.2-alpha-x86_64.iso](https://files.kacmar.online/pinkvin/pinkvin-0.2-alpha-x86_64.iso), 625,336,320 bytes, 596 MiB,
   hybrid BIOS and UEFI, write to USB with dd
 - SHA256 `ecbd844bd262e77728a08d2e64a3852b88c4a7dbc734402179ba6097ed4f3868`
+- Torrent with web seed: [pinkvin-0.2-alpha-x86_64.iso.torrent](https://files.kacmar.online/pinkvin/pinkvin-0.2-alpha-x86_64.iso.torrent)
+- Magnet: `magnet:?xt=urn:btih:042971169d123818a0d632a1b827a54d539ba5f4&dn=pinkvin-0.2-alpha-x86_64.iso`
 - GitHub release: [v0.2-alpha](https://github.com/matusfm/pinkvin/releases/tag/v0.2-alpha)
 - Minimum x86_64 with SSE2, 256 MB RAM, 4 GB disk. 512 MB comfortable.
 - Live mode in RAM, offline installer, first-boot wizard, no default

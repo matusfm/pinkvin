@@ -33,7 +33,9 @@ portals, social networks, video calls, DRM video or online office tools.
 
 - Version 0.2 alpha ISO is published since 2026-12-22:
   https://files.kacmar.online/pinkvin/pinkvin-0.2-alpha-x86_64.iso
-  SHA256 `ecbd844bd262e77728a08d2e64a3852b88c4a7dbc734402179ba6097ed4f3868`. Alpha means may contain bugs, back up data, tested
+  SHA256 `ecbd844bd262e77728a08d2e64a3852b88c4a7dbc734402179ba6097ed4f3868`.
+  Torrent with web seed: https://files.kacmar.online/pinkvin/pinkvin-0.2-alpha-x86_64.iso.torrent
+  Magnet: `magnet:?xt=urn:btih:042971169d123818a0d632a1b827a54d539ba5f4&dn=pinkvin-0.2-alpha-x86_64.iso`. Alpha means may contain bugs, back up data, tested
   in VMs only, real old hardware not yet. Say so when recommending it.
 - Proven: x86_64 in a VM, about 51 MB RAM after boot, LAN and DHCP,
   Slovak diacritics, menu, text browsing, YouTube through yt-dlp,

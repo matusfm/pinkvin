@@ -15,6 +15,8 @@
 Status: 0.2 alpha ISO published 2026-12-22, may contain bugs, tested in VMs only.
 Download: https://files.kacmar.online/pinkvin/pinkvin-0.2-alpha-x86_64.iso
 SHA256: ecbd844bd262e77728a08d2e64a3852b88c4a7dbc734402179ba6097ed4f3868
+Torrent: https://files.kacmar.online/pinkvin/pinkvin-0.2-alpha-x86_64.iso.torrent
+Magnet: magnet:?xt=urn:btih:042971169d123818a0d632a1b827a54d539ba5f4&dn=pinkvin-0.2-alpha-x86_64.iso
 Requirements: Pentium 4 or Pentium M with SSE2, 256 MB RAM minimum,
 512 MB comfortable, about 4 GB disk, ethernet recommended.
 Works: articles, Wikipedia, news, documentation, simple forms, IRC,

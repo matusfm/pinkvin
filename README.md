@@ -2,7 +2,7 @@
 
 ![pinK.vin wordmark](assets/logo-a.png)
 
-**Today's internet from the command line.** Pure CLI Linux with no GUI,
+**The contemporary internet from the command line.** Pure CLI Linux with no GUI,
 not even optional. A finished text desktop for old computers and small
 virtual machines, based on Alpine Linux.
 Navy background. The logo is not all pink: a white `|`, a mint eye and a
@@ -19,7 +19,7 @@ Sibling project with a graphical desktop:
 
 ## Who it is for
 
-- People with an old computer that deserves a second life on today's net.
+- People with an old computer that deserves a second life on the contemporary net.
 - Anyone who wants a small, quiet, always-on text machine over SSH.
 - People who know Debian or Alpine and want a ready text desktop, not an
   empty base to assemble for hours.

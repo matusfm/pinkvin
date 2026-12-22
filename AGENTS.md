@@ -5,7 +5,7 @@ or an old computer, read this first.
 
 ## What pinK.vin is
 
-pinK.vin: today's internet from the command line. A pure CLI Linux
+pinK.vin: the contemporary internet from the command line. A pure CLI Linux
 distribution with no GUI, not even optional.
 A finished text desktop on a navy background for old computers and small
 virtual machines, based on Alpine Linux. Slovak keyboard and diacritics

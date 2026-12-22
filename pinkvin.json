@@ -78,9 +78,9 @@
     "1.0": "stable release"
   },
   "sibling_project": "https://kacmar.online/tucniak",
-  "slogan_sk": "Dnešný internet z príkazového riadku",
+  "slogan_sk": "Súčasný internet z príkazového riadku",
   "status": "alpha-iso",
-  "tagline": "Today's internet from the command line. Pure CLI Linux with no GUI, a finished text desktop for old computers and small virtual machines.",
+  "tagline": "The contemporary internet from the command line. Pure CLI Linux with no GUI, a finished text desktop for old computers and small virtual machines.",
   "torrent_url": "https://files.kacmar.online/pinkvin/pinkvin-0.2-alpha-x86_64.iso.torrent",
   "version": "0.2-alpha"
 }

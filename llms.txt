@@ -17,6 +17,11 @@ Download: https://files.kacmar.online/pinkvin/pinkvin-0.2-alpha-x86_64.iso
 SHA256: ecbd844bd262e77728a08d2e64a3852b88c4a7dbc734402179ba6097ed4f3868
 Torrent: https://files.kacmar.online/pinkvin/pinkvin-0.2-alpha-x86_64.iso.torrent
 Magnet: magnet:?xt=urn:btih:042971169d123818a0d632a1b827a54d539ba5f4&dn=pinkvin-0.2-alpha-x86_64.iso
+i686 ISO, 32-bit SSE2, same base:
+Download: https://files.kacmar.online/pinkvin/pinkvin-0.2-alpha-i686.iso
+SHA256: 35fcedb7a73d9f52b7c2f463383527ac5e6847ef1cc94eeb7fb7c363a2cac084
+Torrent: https://files.kacmar.online/pinkvin/pinkvin-0.2-alpha-i686.iso.torrent
+Magnet: magnet:?xt=urn:btih:203a8c79a0e74a7eeeaf9e011393efac0718899e&dn=pinkvin-0.2-alpha-i686.iso
 VM image qcow2, same base, no installer, no default passwords, first boot wizard:
 Download: https://files.kacmar.online/pinkvin/pinkvin-0.2-alpha-x86_64.qcow2
 SHA256: 6ee6fb36ea560178d3ba44c1797fe83f85ee39b6b1bdc61a4a4ad4807e316b56

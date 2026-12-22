@@ -84,6 +84,17 @@ your data, tested in virtual machines only, real old hardware not yet.**
 - Magnet: `magnet:?xt=urn:btih:042971169d123818a0d632a1b827a54d539ba5f4&dn=pinkvin-0.2-alpha-x86_64.iso`
 - GitHub release: [v0.2-alpha](https://github.com/matusfm/pinkvin/releases/tag/v0.2-alpha)
 
+i686 ISO for 32-bit computers with SSE2, same 0.2 alpha base:
+
+- [pinkvin-0.2-alpha-i686.iso](https://files.kacmar.online/pinkvin/pinkvin-0.2-alpha-i686.iso), 503,939,072 bytes, 481 MiB,
+  BIOS hybrid, write to USB with dd
+- SHA256 `35fcedb7a73d9f52b7c2f463383527ac5e6847ef1cc94eeb7fb7c363a2cac084`
+- Torrent with web seed: [pinkvin-0.2-alpha-i686.iso.torrent](https://files.kacmar.online/pinkvin/pinkvin-0.2-alpha-i686.iso.torrent)
+- Magnet: `magnet:?xt=urn:btih:203a8c79a0e74a7eeeaf9e011393efac0718899e&dn=pinkvin-0.2-alpha-i686.iso`
+- Minimum i686 with SSE2, 256 MB RAM, 4 GB disk. Live mode, offline
+  installer and first-boot wizard, no default passwords. Tests 15 of 15
+  in QEMU, including 256 MB on a Pentium III class CPU with SSE2.
+
 VM image, same 0.2 alpha base, installed and ready to boot, no installer
 and no default passwords, the first boot runs the wizard:
 
@@ -99,11 +110,10 @@ and no default passwords, the first boot runs the wizard:
 - Minimum x86_64 with SSE2, 256 MB RAM, 4 GB disk. 512 MB comfortable.
 - Live mode in RAM, offline installer, first-boot wizard, no default
   passwords in the image. Alpine Linux 3.25, linux-lts kernel.
-- No i686 ISO yet, the i686 prototype runs in a VM, ISO is next.
 
 Honest status: installed size about 1.2 GB, deliberately not trimmed
 yet. A trim path exists; the claim is most capable in text, not smallest.
-Milestone 0.5: i686 ISO, real old hardware test, size trim.
+Milestone 0.5: real old hardware test, size trim.
 
 ## What will definitely not work
 

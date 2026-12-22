@@ -3,7 +3,8 @@
   "alpha_warning": "May contain bugs, back up data, tested in virtual machines only, real old hardware not yet.",
   "architectures": {
     "proven_today": [
-      "x86_64-vm"
+      "x86_64-vm",
+      "i686-vm"
     ],
     "tier1_official": [
       "x86_64",
@@ -40,6 +41,14 @@
   "gui": false,
   "homepage": "https://kacmar.online/pinkvin",
   "installer": true,
+  "iso_i686": {
+    "architecture": "i686-sse2",
+    "download_size_bytes": 503939072,
+    "download_url": "https://files.kacmar.online/pinkvin/pinkvin-0.2-alpha-i686.iso",
+    "magnet_url": "magnet:?xt=urn:btih:203a8c79a0e74a7eeeaf9e011393efac0718899e&dn=pinkvin-0.2-alpha-i686.iso",
+    "sha256": "35fcedb7a73d9f52b7c2f463383527ac5e6847ef1cc94eeb7fb7c363a2cac084",
+    "torrent_url": "https://files.kacmar.online/pinkvin/pinkvin-0.2-alpha-i686.iso.torrent"
+  },
   "languages": [
     "sk",
     "en"
@@ -73,8 +82,8 @@
   },
   "roadmap": {
     "0.1": "prototype in a VM",
-    "0.2-alpha": "first ISO, live mode, offline installer, first-boot wizard",
-    "0.5": "i686 ISO, real old hardware, size trim",
+    "0.2-alpha": "first ISO x86_64 and i686, live mode, offline installer, first-boot wizard",
+    "0.5": "real old hardware, size trim",
     "1.0": "stable release"
   },
   "sibling_project": "https://kacmar.online/tucniak",

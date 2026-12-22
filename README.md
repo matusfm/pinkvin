@@ -83,6 +83,19 @@ your data, tested in virtual machines only, real old hardware not yet.**
 - Torrent with web seed: [pinkvin-0.2-alpha-x86_64.iso.torrent](https://files.kacmar.online/pinkvin/pinkvin-0.2-alpha-x86_64.iso.torrent)
 - Magnet: `magnet:?xt=urn:btih:042971169d123818a0d632a1b827a54d539ba5f4&dn=pinkvin-0.2-alpha-x86_64.iso`
 - GitHub release: [v0.2-alpha](https://github.com/matusfm/pinkvin/releases/tag/v0.2-alpha)
+
+VM image, same 0.2 alpha base, installed and ready to boot, no installer
+and no default passwords, the first boot runs the wizard:
+
+- [pinkvin-0.2-alpha-x86_64.qcow2](https://files.kacmar.online/pinkvin/pinkvin-0.2-alpha-x86_64.qcow2), 703,856,640 bytes, 671 MiB, 4 GiB virtual disk
+- SHA256 `6ee6fb36ea560178d3ba44c1797fe83f85ee39b6b1bdc61a4a4ad4807e316b56`
+- Torrent with web seed: [pinkvin-0.2-alpha-x86_64.qcow2.torrent](https://files.kacmar.online/pinkvin/pinkvin-0.2-alpha-x86_64.qcow2.torrent)
+- Magnet: `magnet:?xt=urn:btih:d9c983b605f928d61a815049cba78dd681294329&dn=pinkvin-0.2-alpha-x86_64.qcow2`
+- Run it: `qemu-system-x86_64 -m 512 -smp 2 -drive file=pinkvin-0.2-alpha-x86_64.qcow2,format=qcow2,if=virtio -nic user,model=e1000,hostfwd=tcp::2222-:22`
+- First boot locally and finish the wizard before exposing it to a
+  network: until the wizard finishes, the console autologins with
+  passwordless doas, as in the alpha ISO. After the wizard:
+  `ssh -p 2222 pinkvin@localhost`
 - Minimum x86_64 with SSE2, 256 MB RAM, 4 GB disk. 512 MB comfortable.
 - Live mode in RAM, offline installer, first-boot wizard, no default
   passwords in the image. Alpine Linux 3.25, linux-lts kernel.

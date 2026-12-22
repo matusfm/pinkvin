@@ -17,6 +17,13 @@ Download: https://files.kacmar.online/pinkvin/pinkvin-0.2-alpha-x86_64.iso
 SHA256: ecbd844bd262e77728a08d2e64a3852b88c4a7dbc734402179ba6097ed4f3868
 Torrent: https://files.kacmar.online/pinkvin/pinkvin-0.2-alpha-x86_64.iso.torrent
 Magnet: magnet:?xt=urn:btih:042971169d123818a0d632a1b827a54d539ba5f4&dn=pinkvin-0.2-alpha-x86_64.iso
+VM image qcow2, same base, no installer, no default passwords, first boot wizard:
+Download: https://files.kacmar.online/pinkvin/pinkvin-0.2-alpha-x86_64.qcow2
+SHA256: 6ee6fb36ea560178d3ba44c1797fe83f85ee39b6b1bdc61a4a4ad4807e316b56
+Torrent: https://files.kacmar.online/pinkvin/pinkvin-0.2-alpha-x86_64.qcow2.torrent
+Magnet: magnet:?xt=urn:btih:d9c983b605f928d61a815049cba78dd681294329&dn=pinkvin-0.2-alpha-x86_64.qcow2
+Run: qemu-system-x86_64 -m 512 -smp 2 -drive file=pinkvin-0.2-alpha-x86_64.qcow2,format=qcow2,if=virtio -nic user,model=e1000,hostfwd=tcp::2222-:22
+Finish the first-boot wizard locally before exposing it to a network.
 Requirements: Pentium 4 or Pentium M with SSE2, 256 MB RAM minimum,
 512 MB comfortable, about 4 GB disk, ethernet recommended.
 Works: articles, Wikipedia, news, documentation, simple forms, IRC,

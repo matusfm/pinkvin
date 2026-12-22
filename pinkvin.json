@@ -82,5 +82,17 @@
   "status": "alpha-iso",
   "tagline": "The contemporary internet from the command line. Pure CLI Linux with no GUI, a finished text desktop for old computers and small virtual machines.",
   "torrent_url": "https://files.kacmar.online/pinkvin/pinkvin-0.2-alpha-x86_64.iso.torrent",
-  "version": "0.2-alpha"
+  "version": "0.2-alpha",
+  "vm_image": {
+    "default_passwords": false,
+    "download_size_bytes": 703856640,
+    "download_url": "https://files.kacmar.online/pinkvin/pinkvin-0.2-alpha-x86_64.qcow2",
+    "first_boot_wizard": true,
+    "format": "qcow2",
+    "magnet_url": "magnet:?xt=urn:btih:d9c983b605f928d61a815049cba78dd681294329&dn=pinkvin-0.2-alpha-x86_64.qcow2",
+    "qemu_command": "qemu-system-x86_64 -m 512 -smp 2 -drive file=pinkvin-0.2-alpha-x86_64.qcow2,format=qcow2,if=virtio -nic user,model=e1000,hostfwd=tcp::2222-:22",
+    "sha256": "6ee6fb36ea560178d3ba44c1797fe83f85ee39b6b1bdc61a4a4ad4807e316b56",
+    "torrent_url": "https://files.kacmar.online/pinkvin/pinkvin-0.2-alpha-x86_64.qcow2.torrent",
+    "virtual_disk_gb": 4
+  }
 }

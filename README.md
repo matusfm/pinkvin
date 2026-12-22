@@ -14,7 +14,7 @@ Slovak project page: [kacmar.online/pinkvin](https://kacmar.online/pinkvin)
 Sibling project with a graphical desktop:
 [tucniaK.](https://kacmar.online/tucniak)
 
-![pinK.vin text desktop, menu and system info](assets/pinkvin-menu.png)
+![pinK.vin fastfetch, white bar, mint eye, krill pink beak](assets/pinkvin-fastfetch.png)
 
 > This is not meant to be a full replacement for the modern internet.
 > It is proof that an old computer can still go on the current net.
@@ -73,8 +73,6 @@ ca-certificates, wpa_supplicant and curated wifi firmware.
 YouTube without a GUI: audio by default, subtitles as text, ASCII and
 half-block video at low resolutions. Internet radio, RSS, IRC over TLS,
 IMAP mail with an app password.
-
-![pinK.vin fastfetch, white bar, mint eye, krill pink beak](assets/pinkvin-fastfetch.png)
 
 ## Download, 0.2 alpha
 

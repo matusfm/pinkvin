@@ -14,8 +14,6 @@ Slovak project page: [kacmar.online/pinkvin](https://kacmar.online/pinkvin)
 Sibling project with a graphical desktop:
 [tucniaK.](https://kacmar.online/tucniak)
 
-![pinK.vin fastfetch, white bar, mint eye, krill pink beak](assets/pinkvin-fastfetch.png)
-
 > This is not meant to be a full replacement for the modern internet.
 > It is proof that an old computer can still go on the current net.
 

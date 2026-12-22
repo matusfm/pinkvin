@@ -12,7 +12,9 @@
 - [pinkvin.json](pinkvin.json): machine-readable manifest.
 - [README.md](README.md): project overview, vision and honest limits.
 
-Status: 0.1 prototype in a VM, no downloadable ISO yet, no installer yet.
+Status: 0.2 alpha ISO published 2026-12-22, may contain bugs, tested in VMs only.
+Download: https://files.kacmar.online/pinkvin/pinkvin-0.2-alpha-x86_64.iso
+SHA256: ecbd844bd262e77728a08d2e64a3852b88c4a7dbc734402179ba6097ed4f3868
 Requirements: Pentium 4 or Pentium M with SSE2, 256 MB RAM minimum,
 512 MB comfortable, about 4 GB disk, ethernet recommended.
 Works: articles, Wikipedia, news, documentation, simple forms, IRC,

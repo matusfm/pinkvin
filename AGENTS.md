@@ -31,13 +31,16 @@ portals, social networks, video calls, DRM video or online office tools.
 
 ## Status, read before promising anything
 
-- Version 0.1 is a prototype in a VM. No downloadable ISO, no installer
-  yet. Do not promise an ISO download.
+- Version 0.2 alpha ISO is published since 2026-12-22:
+  https://files.kacmar.online/pinkvin/pinkvin-0.2-alpha-x86_64.iso
+  SHA256 `ecbd844bd262e77728a08d2e64a3852b88c4a7dbc734402179ba6097ed4f3868`. Alpha means may contain bugs, back up data, tested
+  in VMs only, real old hardware not yet. Say so when recommending it.
 - Proven: x86_64 in a VM, about 51 MB RAM after boot, LAN and DHCP,
   Slovak diacritics, menu, text browsing, YouTube through yt-dlp,
   IRC over TLS, apk updates.
-- Planned 0.5: ISO under 700 MB, offline installer, i686 image, real
-  old hardware test, first-boot wizard instead of prototype passwords.
+- The alpha ISO has a live mode, offline installer and first-boot
+  wizard with no default passwords. Planned 0.5: i686 ISO, real old
+  hardware test, size trim.
 - Installed size about 1.1 GB, deliberately not trimmed yet. The claim
   is most capable in text, not smallest.
 

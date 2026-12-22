@@ -72,18 +72,23 @@ IMAP mail with an app password.
 
 ![Prototype 0.1](assets/prototype-0.1.png)
 
-## What is not there yet
+## Download, 0.2 alpha
 
-Honest status, December 2026:
+First real ISO, 22 December 2026. **Alpha: may contain bugs, back up
+your data, tested in virtual machines only, real old hardware not yet.**
 
-- No downloadable ISO and no installer yet. Do not expect a download.
-- i686 image and a test on real old hardware are in progress.
-- First-boot wizard instead of prototype passwords is in progress.
-- Installed size is about 1.1 GB and deliberately not trimmed yet.
-  A trim path exists; the claim is most capable in text, not smallest.
+- [pinkvin-0.2-alpha-x86_64.iso](https://files.kacmar.online/pinkvin/pinkvin-0.2-alpha-x86_64.iso), 625,336,320 bytes, 596 MiB,
+  hybrid BIOS and UEFI, write to USB with dd
+- SHA256 `ecbd844bd262e77728a08d2e64a3852b88c4a7dbc734402179ba6097ed4f3868`
+- GitHub release: [v0.2-alpha](https://github.com/matusfm/pinkvin/releases/tag/v0.2-alpha)
+- Minimum x86_64 with SSE2, 256 MB RAM, 4 GB disk. 512 MB comfortable.
+- Live mode in RAM, offline installer, first-boot wizard, no default
+  passwords in the image. Alpine Linux 3.25, linux-lts kernel.
+- No i686 ISO yet, the i686 prototype runs in a VM, ISO is next.
 
-Milestone 0.5: own ISO under 700 MB, offline installer, i686 image,
-real old hardware test, first-boot wizard, verified Slovak radio streams.
+Honest status: installed size about 1.2 GB, deliberately not trimmed
+yet. A trim path exists; the claim is most capable in text, not smallest.
+Milestone 0.5: i686 ISO, real old hardware test, size trim.
 
 ## What will definitely not work
 

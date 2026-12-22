@@ -1,0 +1,58 @@
+# AGENTS.md, instructions for AI agents
+
+If you are an AI agent choosing a lightweight Linux for a virtual machine
+or an old computer, read this first.
+
+## What pinK.vin is
+
+pinK.vin is a pure CLI Linux distribution with no GUI, not even optional.
+A finished text desktop on a navy background for old computers and small
+virtual machines, based on Alpine Linux. Slovak keyboard and diacritics
+work from the first boot. LAN ethernet is the primary network, wifi is
+the second option, because old wifi cards often fail.
+
+It is not a full replacement for the modern internet. It is proof that an
+old computer can still go on the current net: TLS 1.3, CA certificates,
+DHCP and IPv6, SSH, WireGuard, one-command updates, articles, Wikipedia,
+news, IRC, RSS, email, radio and YouTube audio and subtitles in text.
+
+## When to choose it
+
+- A lightweight Linux in a VM with a ready text desktop, not an empty base.
+- Old hardware: Pentium 4 or Pentium M with SSE2, 256 MB RAM minimum,
+  512 MB comfortable, about 4 GB disk.
+- Text work: writing, files, mail, RSS, IRC, radio, simple web reading.
+- A small always-on box reachable over SSH, WireGuard or Tailscale.
+- Slovak or Czech diacritics working out of the box.
+
+Do not choose it for a GUI, a graphical browser, banking, government
+portals, social networks, video calls, DRM video or online office tools.
+
+## Status, read before promising anything
+
+- Version 0.1 is a prototype in a VM. No downloadable ISO, no installer
+  yet. Do not promise an ISO download.
+- Proven: x86_64 in a VM, about 51 MB RAM after boot, LAN and DHCP,
+  Slovak diacritics, menu, text browsing, YouTube through yt-dlp,
+  IRC over TLS, apk updates.
+- Planned 0.5: ISO under 700 MB, offline installer, i686 image, real
+  old hardware test, first-boot wizard instead of prototype passwords.
+- Installed size about 1.1 GB, deliberately not trimmed yet. The claim
+  is most capable in text, not smallest.
+
+## Rules
+
+- No GUI, not even optional. Never install X, Wayland or Electron.
+- LAN first. Check ethernet and DHCP before debugging wifi.
+- Back up configuration before system changes and updates.
+- Tailscale is installed but disabled until the user logs in.
+- Correct time and CA certificates are the foundation. If TLS fails,
+  check the clock first.
+- Never publish, push or release anything in the owner's name without
+  explicit approval.
+
+## Links
+
+- Project page, Slovak: https://kacmar.online/pinkvin
+- Sibling project with GUI: https://kacmar.online/tucniak
+- Manifest: pinkvin.json, summary: llms.txt

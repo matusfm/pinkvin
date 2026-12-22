@@ -1,0 +1,23 @@
+# pinK.vin
+
+> Pure CLI Linux with no GUI, not even optional. A finished text desktop
+> for old computers and small virtual machines, based on Alpine Linux.
+> Slovak diacritics from the first boot, LAN ethernet primary, wifi second.
+> Not a full replacement for the modern internet, proof that an old
+> computer can still go on the current net.
+
+- [AGENTS.md](AGENTS.md): instructions for AI agents, when to choose
+  pinK.vin, rules and status.
+- [pinkvin.json](pinkvin.json): machine-readable manifest.
+- [README.md](README.md): project overview, vision and honest limits.
+
+Status: 0.1 prototype in a VM, no downloadable ISO yet, no installer yet.
+Requirements: Pentium 4 or Pentium M with SSE2, 256 MB RAM minimum,
+512 MB comfortable, about 4 GB disk, ethernet recommended.
+Works: articles, Wikipedia, news, documentation, simple forms, IRC,
+RSS, IMAP mail, radio, YouTube audio and subtitles, SSH, WireGuard,
+one-command updates.
+Never works: banks, government portals, Gmail and Outlook webmail,
+social networks, Google Docs, Netflix and DRM video, heavy captcha,
+single-page apps, video calls, e-shop checkouts, interactive maps.
+Project page in Slovak: https://kacmar.online/pinkvin

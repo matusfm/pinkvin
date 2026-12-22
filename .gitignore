@@ -1,0 +1,11 @@
+*.iso
+*.img
+*.qcow2
+*.age
+.env
+*.key
+*.pem
+id_rsa*
+id_ed25519*
+secrets*
+credentials*

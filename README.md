@@ -1,12 +1,14 @@
-# |> pinK.vin
+# |•> pinK.vin
 
 ![pinK.vin wordmark](assets/logo-a.png)
 
 **Today's internet from the command line.** Pure CLI Linux with no GUI,
 not even optional. A finished text desktop for old computers and small
 virtual machines, based on Alpine Linux.
-Navy background, krill pink, a mint dot and a white K. The `|>` prompt is
-part of the logo: a text penguin you can type anywhere.
+Navy background. The logo is not all pink: a white `|`, a mint eye and a
+krill pink beak `>`, krill pink `#FF7BAC`, with a white K and a mint dot.
+The `|•>` prompt is part of the logo, a penguin seen from the side, eye
+and beak, that you can type anywhere in text mode.
 
 Slovak project page: [kacmar.online/pinkvin](https://kacmar.online/pinkvin)
 Sibling project with a graphical desktop:

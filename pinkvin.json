@@ -33,9 +33,9 @@
     "internet radio",
     "YouTube audio, subtitles, ASCII video"
   ],
-  "download_sha256": "ecbd844bd262e77728a08d2e64a3852b88c4a7dbc734402179ba6097ed4f3868",
-  "download_size_bytes": 625336320,
-  "download_url": "https://files.kacmar.online/pinkvin/pinkvin-0.2-alpha-x86_64.iso",
+  "download_sha256": "9453b822c28e9945698bed103e9e94a78a4cf9b0e7aacb9a79766c1a7f043200",
+  "download_size_bytes": 625418240,
+  "download_url": "https://files.kacmar.online/pinkvin/pinkvin-0.3-x86_64.iso",
   "downloadable_iso": true,
   "gui": false,
   "homepage": "https://kacmar.online/pinkvin",
@@ -46,7 +46,7 @@
   ],
   "license": "MIT for project scripts and documentation, packages keep their own licenses",
   "llms_txt": "llms.txt",
-  "magnet_url": "magnet:?xt=urn:btih:042971169d123818a0d632a1b827a54d539ba5f4&dn=pinkvin-0.2-alpha-x86_64.iso",
+  "magnet_url": "magnet:?xt=urn:btih:ae3e4eae98840364019aaa8c7b677c683ddce535&dn=pinkvin-0.3-x86_64.iso",
   "name": "pinK.vin",
   "never_works": [
     "banks and payments",
@@ -62,7 +62,7 @@
     "interactive maps"
   ],
   "package_manager": "apk",
-  "release_url": "https://github.com/matusfm/pinkvin/releases/tag/v0.2-alpha",
+  "release_url": "https://github.com/matusfm/pinkvin/releases/tag/v0.3",
   "requirements": {
     "cpu_minimum": "Pentium 4 or Pentium M with SSE2",
     "disk_gb": 4,
@@ -74,25 +74,74 @@
   "roadmap": {
     "0.1": "prototype in a VM",
     "0.2-alpha": "first ISO, live mode, offline installer, first-boot wizard",
-    "0.5": "i686 ISO, real old hardware, size trim",
-    "1.0": "stable release"
+    "0.5": "real old hardware, size trim",
+    "1.0": "stable release",
+    "0.3": "prompt |°>, text apK.y catalog, optional K. apps, four architectures plus qcow2"
   },
   "sibling_project": "https://kacmar.online/tucniak",
   "slogan_sk": "Súčasný internet z príkazového riadku",
   "status": "alpha-iso",
   "tagline": "The contemporary internet from the command line. Pure CLI Linux with no GUI, a finished text desktop for old computers and small virtual machines.",
-  "torrent_url": "https://files.kacmar.online/pinkvin/pinkvin-0.2-alpha-x86_64.iso.torrent",
-  "version": "0.2-alpha",
+  "torrent_url": "https://files.kacmar.online/pinkvin/pinkvin-0.3-x86_64.iso.torrent",
+  "version": "0.3",
   "vm_image": {
     "default_passwords": false,
     "download_size_bytes": 703856640,
-    "download_url": "https://files.kacmar.online/pinkvin/pinkvin-0.2-alpha-x86_64.qcow2",
+    "download_url": "https://files.kacmar.online/pinkvin/pinkvin-0.3-x86_64.qcow2",
     "first_boot_wizard": true,
     "format": "qcow2",
-    "magnet_url": "magnet:?xt=urn:btih:d9c983b605f928d61a815049cba78dd681294329&dn=pinkvin-0.2-alpha-x86_64.qcow2",
-    "qemu_command": "qemu-system-x86_64 -m 512 -smp 2 -drive file=pinkvin-0.2-alpha-x86_64.qcow2,format=qcow2,if=virtio -nic user,model=e1000,hostfwd=tcp::2222-:22",
-    "sha256": "6ee6fb36ea560178d3ba44c1797fe83f85ee39b6b1bdc61a4a4ad4807e316b56",
-    "torrent_url": "https://files.kacmar.online/pinkvin/pinkvin-0.2-alpha-x86_64.qcow2.torrent",
+    "magnet_url": "magnet:?xt=urn:btih:4cc9621188510222566d68ca916f85d48e699741&dn=pinkvin-0.3-x86_64.qcow2",
+    "qemu_command": "qemu-system-x86_64 -m 512 -smp 2 -drive file=pinkvin-0.3-x86_64.qcow2,format=qcow2,if=virtio -nic user,model=e1000,hostfwd=tcp::2222-:22",
+    "sha256": "aceeab66459c8645341904a13d8fd6b7e7bc40ee1da2db38a18bf8d9e746663b",
+    "torrent_url": "https://files.kacmar.online/pinkvin/pinkvin-0.3-x86_64.qcow2.torrent",
     "virtual_disk_gb": 4
-  }
+  },
+  "homepage_en": "https://kacmar.online/pinkvin-en",
+  "artifacts": [
+    {
+      "file": "pinkvin-0.3-x86_64.iso",
+      "size_bytes": 625418240,
+      "sha256": "9453b822c28e9945698bed103e9e94a78a4cf9b0e7aacb9a79766c1a7f043200",
+      "download_url": "https://files.kacmar.online/pinkvin/pinkvin-0.3-x86_64.iso",
+      "sha256_url": "https://files.kacmar.online/pinkvin/pinkvin-0.3-x86_64.iso.sha256",
+      "torrent_url": "https://files.kacmar.online/pinkvin/pinkvin-0.3-x86_64.iso.torrent",
+      "magnet_url": "magnet:?xt=urn:btih:ae3e4eae98840364019aaa8c7b677c683ddce535&dn=pinkvin-0.3-x86_64.iso"
+    },
+    {
+      "file": "pinkvin-0.3-i686.iso",
+      "size_bytes": 511940608,
+      "sha256": "3c2c5dae186daeddef905d997734e5285873c5cc332723e8fa5e83d2c307cc35",
+      "download_url": "https://files.kacmar.online/pinkvin/pinkvin-0.3-i686.iso",
+      "sha256_url": "https://files.kacmar.online/pinkvin/pinkvin-0.3-i686.iso.sha256",
+      "torrent_url": "https://files.kacmar.online/pinkvin/pinkvin-0.3-i686.iso.torrent",
+      "magnet_url": "magnet:?xt=urn:btih:691e9e7d47d4554ca7ef73e96b5c6dbd7a3f607e&dn=pinkvin-0.3-i686.iso"
+    },
+    {
+      "file": "pinkvin-0.3-aarch64.iso",
+      "size_bytes": 542740480,
+      "sha256": "1bb4a068c7a63880f4f60adb56e28efad115404d66259f90a118c6964ff299c4",
+      "download_url": "https://files.kacmar.online/pinkvin/pinkvin-0.3-aarch64.iso",
+      "sha256_url": "https://files.kacmar.online/pinkvin/pinkvin-0.3-aarch64.iso.sha256",
+      "torrent_url": "https://files.kacmar.online/pinkvin/pinkvin-0.3-aarch64.iso.torrent",
+      "magnet_url": "magnet:?xt=urn:btih:7ff47d5029065ae195bd69099bf5831a09da6e96&dn=pinkvin-0.3-aarch64.iso"
+    },
+    {
+      "file": "pinkvin-0.3-riscv64.iso",
+      "size_bytes": 465520640,
+      "sha256": "59c71ea22a176728c1ff16ef0b7d84c071308c12a3fd02024f1b0aa8164dddb1",
+      "download_url": "https://files.kacmar.online/pinkvin/pinkvin-0.3-riscv64.iso",
+      "sha256_url": "https://files.kacmar.online/pinkvin/pinkvin-0.3-riscv64.iso.sha256",
+      "torrent_url": "https://files.kacmar.online/pinkvin/pinkvin-0.3-riscv64.iso.torrent",
+      "magnet_url": "magnet:?xt=urn:btih:c87966bd5b87e0fae3b33d163d062c72fde58193&dn=pinkvin-0.3-riscv64.iso"
+    },
+    {
+      "file": "pinkvin-0.3-x86_64.qcow2",
+      "size_bytes": 703856640,
+      "sha256": "aceeab66459c8645341904a13d8fd6b7e7bc40ee1da2db38a18bf8d9e746663b",
+      "download_url": "https://files.kacmar.online/pinkvin/pinkvin-0.3-x86_64.qcow2",
+      "sha256_url": "https://files.kacmar.online/pinkvin/pinkvin-0.3-x86_64.qcow2.sha256",
+      "torrent_url": "https://files.kacmar.online/pinkvin/pinkvin-0.3-x86_64.qcow2.torrent",
+      "magnet_url": "magnet:?xt=urn:btih:4cc9621188510222566d68ca916f85d48e699741&dn=pinkvin-0.3-x86_64.qcow2"
+    }
+  ]
 }

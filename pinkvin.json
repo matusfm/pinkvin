@@ -41,14 +41,6 @@
   "gui": false,
   "homepage": "https://kacmar.online/pinkvin",
   "installer": true,
-  "iso_i686": {
-    "architecture": "i686-sse2",
-    "download_size_bytes": 503939072,
-    "download_url": "https://files.kacmar.online/pinkvin/pinkvin-0.2-alpha-i686.iso",
-    "magnet_url": "magnet:?xt=urn:btih:203a8c79a0e74a7eeeaf9e011393efac0718899e&dn=pinkvin-0.2-alpha-i686.iso",
-    "sha256": "35fcedb7a73d9f52b7c2f463383527ac5e6847ef1cc94eeb7fb7c363a2cac084",
-    "torrent_url": "https://files.kacmar.online/pinkvin/pinkvin-0.2-alpha-i686.iso.torrent"
-  },
   "languages": [
     "sk",
     "en"

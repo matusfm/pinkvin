@@ -41,8 +41,8 @@ portals, social networks, video calls, DRM video or online office tools.
   Slovak diacritics, menu, text browsing, YouTube through yt-dlp,
   IRC over TLS, apk updates.
 - The alpha ISO has a live mode, offline installer and first-boot
-  wizard with no default passwords. Planned 0.5: i686 ISO, real old
-  hardware test, size trim.
+  wizard with no default passwords. Planned 0.5: real old hardware
+  test, size trim.
 - Installed size about 1.1 GB, deliberately not trimmed yet. The claim
   is most capable in text, not smallest.
 

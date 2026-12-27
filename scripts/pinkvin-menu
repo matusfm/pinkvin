@@ -59,7 +59,7 @@ while true; do
         rádio*) run pinkvin-radio ;;
       esac ;;
     Chat)
-      a=$(submenu Chat "pinK.chat, PNKX a ďalšie protokoly" "weechat, IRC chat")
+      a=$(submenu Chat "pinK.chat, chat protokoly" "weechat, IRC chat")
       case "$a" in
         pinK.chat*) run pinkchat ;;
         weechat*) run weechat ;;

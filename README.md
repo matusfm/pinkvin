@@ -79,12 +79,9 @@ your data, tested in virtual machines only, real old hardware not yet.**
 
 New in 0.4: the first versions of the pinK.stuff apps are in the system.
 pinK.chat 0.1.0 (command pinkchat), one contact list with the protocol in
-brackets after the name: PNKX, Jami, Signal, WhatsApp, Matrix, XMPP,
+brackets after the name: Jami, Signal, WhatsApp, Matrix, XMPP,
 Mastodon, Bluesky, SimpleX, Delta Chat and Briar, depending on the accounts
-and backends set up on the machine. PNKX is pinK.chat's own protocol,
-registration on pnkx.kacmar.online is open directly in the CLI with
-proof-of-work spam protection, no email and no phone number. Honestly:
-PNKX chat has no end-to-end encryption yet, the server sees the messages.
+and backends set up on the machine.
 K.al 0.5.0 (kal), calendar with iCal, CalDAV read and write, offline cache,
 reminders and invitations. fmK.o 0.1.0 (fmko), internet radio with Slovak
 stations. podK.ast 0.1.0 (podkast), podcasts from RSS with offline
@@ -95,7 +92,7 @@ in the menu under Chat, Calendar and Music. They are first versions and
 will certainly have plenty of bugs.
 
 Feedback is welcome any way you like: [kacmar.online](https://kacmar.online),
-PNKX matus@pnkx.kacmar.online, XMPP matus@xmpp.kacmar.online, Matrix
+XMPP matus@xmpp.kacmar.online, Matrix
 @matus:matrix.kacmar.online or GitHub issues in this repository.
 
 Minimum 256 MB RAM and 4 GB disk, 512 MB comfortable. Live mode runs in

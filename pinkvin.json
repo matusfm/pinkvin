@@ -68,8 +68,7 @@
     "RSS, IRC, IMAP mail",
     "internet radio",
     "YouTube audio, subtitles, ASCII video",
-    "pinK.chat 0.1.0, one contact list for PNKX, Jami, Signal, WhatsApp, Matrix, XMPP, Mastodon, Bluesky, SimpleX, Delta Chat, Briar",
-    "PNKX own protocol, open CLI registration, no end-to-end encryption yet",
+    "pinK.chat 0.1.0, one contact list for Jami, Signal, WhatsApp, Matrix, XMPP, Mastodon, Bluesky, SimpleX, Delta Chat, Briar",
     "K.al 0.5.0 calendar, iCal and CalDAV read and write, offline cache",
     "fmK.o 0.1.0 internet radio, podK.ast 0.1.0 podcasts, muziK.a 0.1.0 YouTube Music without an account"
   ],
@@ -79,7 +78,6 @@
   "downloadable_iso": true,
   "feedback": [
     "https://kacmar.online",
-    "matus@pnkx.kacmar.online",
     "matus@xmpp.kacmar.online",
     "@matus:matrix.kacmar.online",
     "https://github.com/matusfm/pinkvin/issues"
@@ -154,7 +152,7 @@
     "0.1": "prototype in a VM",
     "0.2-alpha": "first ISO, live mode, offline installer, first-boot wizard",
     "0.3": "prompt |°>, text apK.y catalog, optional K. apps, four architectures plus qcow2",
-    "0.4": "first pinK.stuff apps in the system: pinK.chat with PNKX, K.al, fmK.o, podK.ast, muziK.a",
+    "0.4": "first pinK.stuff apps in the system: pinK.chat, K.al, fmK.o, podK.ast, muziK.a",
     "0.5": "real old hardware, size trim",
     "1.0": "stable release"
   },

@@ -145,7 +145,7 @@ cp "$SRC/config/tmux.conf" "$HOME_DIR/.tmux.conf"
 mkdir -p "$ROOTFS/usr/share/pinkvin"
 cp "$SRC/config/apky-catalog.json" "$ROOTFS/usr/share/pinkvin/apky-catalog.json"
 chmod 644 "$ROOTFS/usr/share/pinkvin/apky-catalog.json"
-# pinK.stuff prvotne verzie schvalene 2026-12-27: pinK.chat s PNKX,
+# pinK.stuff prvotne verzie schvalene 2026-12-27: pinK.chat,
 # K.al, fmK.o, podK.ast a muziK.a. Len Python 3 standardna kniznica.
 for app in pinkchat kal fmko podkast muzika; do
   mkdir -p "$ROOTFS/usr/share/pinkvin/$app"
@@ -154,10 +154,6 @@ for app in pinkchat kal fmko podkast muzika; do
   cp "$SRC/pink-stuff/$app/$app" "$ROOTFS/usr/local/bin/$app"
   chmod 755 "$ROOTFS/usr/local/bin/$app"
 done
-mkdir -p "$ROOTFS/usr/share/pinkvin/pinkchat/pnkx"
-cp "$SRC/pink-stuff/pinkchat/pnkx/pnkx.py" "$SRC/pink-stuff/pinkchat/pnkx/PNKX.md" "$ROOTFS/usr/share/pinkvin/pinkchat/pnkx/"
-cp "$SRC/pink-stuff/pinkchat/pnkx/pnkx" "$ROOTFS/usr/local/bin/pnkx"
-chmod 755 "$ROOTFS/usr/local/bin/pnkx"
 cp "$SRC/pink-stuff/fmko/stations.example" "$ROOTFS/usr/share/pinkvin/fmko/"
 cp "$SRC/pink-stuff/kal/sources.example" "$SRC/pink-stuff/kal/example.ics" "$ROOTFS/usr/share/pinkvin/kal/"
 cp "$SRC/pink-stuff/podkast/subscriptions.example" "$ROOTFS/usr/share/pinkvin/podkast/"

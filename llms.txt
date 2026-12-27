@@ -14,13 +14,11 @@
 
 Status: 0.4 published 2026-12-27, alpha warning stays, tested in VMs only,
 real old hardware not yet. First versions of the pinK.stuff apps are in:
-pinK.chat 0.1.0 with PNKX (own protocol, open CLI registration on
-pnkx.kacmar.online, no email or phone, honestly no end-to-end encryption
-yet, the server sees the messages) and Jami, Signal, WhatsApp, Matrix,
+pinK.chat 0.1.0 with Jami, Signal, WhatsApp, Matrix,
 XMPP, Mastodon, Bluesky, SimpleX, Delta Chat, Briar backends; K.al 0.5.0
 calendar with CalDAV; fmK.o 0.1.0 radio; podK.ast 0.1.0 podcasts;
 muziK.a 0.1.0 YouTube Music without an account. Expect bugs, feedback
-welcome: kacmar.online, PNKX matus@pnkx.kacmar.online, XMPP
+welcome: kacmar.online, XMPP
 matus@xmpp.kacmar.online, Matrix @matus:matrix.kacmar.online, GitHub
 matusfm/pinkvin.
 Download pinkvin-0.4-x86_64.iso: https://files.kacmar.online/pinkvin/pinkvin-0.4-x86_64.iso

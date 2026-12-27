@@ -6,23 +6,12 @@ mouse. Python 3 standard library only, plus small Go helpers for
 WebRTC calls and the WhatsApp backend.
 
 pinK.chat is a multitool aggregator. One contact list, and the
-protocol always stands in brackets after the name: PNKX, Jami,
+protocol always stands in brackets after the name: Jami,
 Signal, WhatsApp, Matrix, XMPP, Mastodon, Bluesky, SimpleX,
 Delta Chat and Briar, depending on the accounts and backends set up
 on the machine. Where an account or backend is missing, the menu
 shows a setup row and Enter starts the setup or prints exact
 instructions. Nothing is faked.
-
-## PNKX
-
-PNKX is pinK.chat's own protocol, see pnkx/PNKX.md. Registration on
-pnkx.kacmar.online is open directly in the CLI with proof-of-work
-spam protection, no email and no phone number. The founder is
-reachable as matus@pnkx.kacmar.online.
-
-Honestly: PNKX chat has no end-to-end encryption yet, the server
-sees the messages. It is a small readable protocol, not a Signal
-replacement, and it does not pretend to be one.
 
 ## What it does
 

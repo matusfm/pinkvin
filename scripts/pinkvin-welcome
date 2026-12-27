@@ -10,8 +10,8 @@ if [ -f /etc/pinkvin-alpha ]; then
     printf 'Live režim, disk sa nemení. Inštalácia offline: pinkvin-install\n'
   fi
 fi
-printf 'pinK.chat s PNKX, K.al, fmK.o, podK.ast a muziK.a sú prvotné verzie, môžu mať chyby.\n'
-printf 'Feedback akýmkoľvek spôsobom: kacmar.online, PNKX matus@pnkx.kacmar.online, XMPP matus@xmpp.kacmar.online.\n'
+printf 'pinK.chat, K.al, fmK.o, podK.ast a muziK.a sú prvotné verzie, môžu mať chyby.\n'
+printf 'Feedback akýmkoľvek spôsobom: kacmar.online, XMPP matus@xmpp.kacmar.online.\n'
 printf '\n'
 # fastfetch spúšťa profil raz pri každom novom termináli
 printf '\n'

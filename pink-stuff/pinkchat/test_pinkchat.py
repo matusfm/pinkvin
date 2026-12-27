@@ -719,25 +719,7 @@ class TestCalls(unittest.TestCase):
             helper.start([])
 
 
-class FakePnkxSocket:
-    def __init__(self, frames):
-        self.incoming = b"".join(
-            (pf.json.dumps(f) + "\n").encode() for f in frames)
-        self.sent = []
-        self.timeout = None
-    def settimeout(self, value):
-        self.timeout = value
-    def sendall(self, data):
-        self.sent.append(pf.json.loads(data.decode()))
-    def recv(self, size):
-        if not self.incoming:
-            raise pf.socket.timeout("nič ďalšie")
-        chunk, self.incoming = self.incoming[:size], self.incoming[size:]
-        return chunk
-    def close(self):
-        pass
-
-class TestMenuAndPnkx(unittest.TestCase):
+class TestMenu(unittest.TestCase):
     def test_menu_all_protocols_without_accounts(self):
         import os
         with tempfile.TemporaryDirectory() as d:
@@ -753,93 +735,44 @@ class TestMenuAndPnkx(unittest.TestCase):
                     os.environ["PINKCHAT_HOME"] = old
             self.assertEqual([c.protocol for c in rows],
                              pf.PROTOCOL_ORDER)
-            self.assertEqual(rows[0].label, "Matúš (PNKX)")
-            self.assertEqual(rows[0].action, "setup:pnkx")
+            self.assertEqual(rows[0].label, "Jami účet (Jami)")
+            self.assertEqual(rows[0].action, "setup:jami")
             screen = pf.render_contacts(store, contacts=rows)
             self.assertEqual(len(screen), 25)
             self.assertTrue(all(pf.width(x) == 80 for x in screen))
 
+    def test_store_drops_unknown_protocol_contacts(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "store.json"
+            path.write_text(pf.json.dumps({
+                "contacts": [
+                    {"name": "Stary", "protocol": "removed",
+                     "address": "stary@example"},
+                    {"name": "Matúš", "protocol": "xmpp",
+                     "address": "matus@xmpp.kacmar.online"}],
+                "messages": {"removed:stary@example": [
+                    {"who": "Stary", "text": "ahoj"}]},
+                "identity": ""}), encoding="utf-8")
+            store = pf.Store(path)
+            self.assertEqual([c.protocol for c in store.contacts],
+                             ["xmpp"])
+            self.assertEqual(store.messages, {})
+
     def test_store_protocol_contacts_same_name(self):
         with tempfile.TemporaryDirectory() as d:
             store = pf.Store(Path(d) / "store.json")
-            store.add_contact("Matúš", protocol="pnkx",
-                              address="matus@pnkx.kacmar.online")
+            store.add_contact("Matúš", protocol="xmpp",
+                              address="matus@xmpp.kacmar.online")
             store.add_contact("Matúš", protocol="mastodon",
                               address="matus@kacmar.online")
-            self.assertEqual(store.find("Matúš", "pnkx").label,
-                             "Matúš (PNKX)")
-            store.add_message(store.find("Matúš", "pnkx"),
+            self.assertEqual(store.find("Matúš", "xmpp").label,
+                             "Matúš (XMPP)")
+            store.add_message(store.find("Matúš", "xmpp"),
                               pf.Message("ja", "ahoj", "10:00", "doručená"))
             again = pf.Store(Path(d) / "store.json")
             self.assertEqual(
-                again.messages_for(again.find("Matúš", "pnkx"))[0].text,
+                again.messages_for(again.find("Matúš", "xmpp"))[0].text,
                 "ahoj")
-
-    def test_pnkx_register_pow_and_hello_queue(self):
-        sock = FakePnkxSocket([
-            {"type": "register_challenge", "nonce": "n1",
-             "expires": 9999999999, "sig": "sig", "bits": 8},
-            {"type": "registered", "token": "tok123"},
-        ])
-        client = pf.PnkxClient(sock=sock)
-        self.assertEqual(client.register("anna"), "tok123")
-        counter = sock.sent[1]["counter"]
-        digest = pf.hashlib.sha256(f"anna:n1:{counter}".encode()).digest()
-        self.assertLessEqual(int.from_bytes(digest, "big").bit_length(),
-                             256 - 8)
-        sock2 = FakePnkxSocket([
-            {"type": "welcome", "name": "matus"},
-            {"type": "msg", "from": "snowie", "text": "ahoj"},
-            {"type": "presence", "online": ["matus", "snowie"]},
-            {"type": "ack", "delivered": True},
-        ])
-        client2 = pf.PnkxClient(sock=sock2)
-        client2.hello("matus", "tok")
-        self.assertEqual(client2.queued[0]["text"], "ahoj")
-        self.assertEqual(client2.who(), ["matus", "snowie"])
-        self.assertTrue(client2.send_message("snowie", "čau")["delivered"])
-
-    def test_pnkx_poll_frames_instant_and_live_session(self):
-        # Správa počas otvoreného chatu musí prísť okamžite cez
-        # trvalé spojenie, nie až po ďalšom otvorení menu.
-        sock = FakePnkxSocket([
-            {"type": "welcome", "name": "matus"},
-        ])
-        client = pf.PnkxClient(sock=sock)
-        client.hello("matus", "tok", collect=0)
-        self.assertEqual(client.poll_frames(), [])
-        sock.incoming += pf.json.dumps(
-            {"type": "msg", "from": "snowie", "text": "okamžite"}
-        ).encode() + b"\n"
-        frames = client.poll_frames()
-        self.assertEqual(frames[0]["text"], "okamžite")
-        with tempfile.TemporaryDirectory() as d:
-            store = pf.Store(Path(d) / "store.json")
-            store.add_contact("Snowie", protocol="pnkx",
-                              address="snowie@pnkx.kacmar.online")
-            live = pf.PnkxLive(store, client=client, account="matus",
-                               server="pnkx.kacmar.online")
-            sock.incoming += pf.json.dumps(
-                {"type": "presence", "online": ["matus", "snowie"]}
-            ).encode() + b"\n"
-            sock.incoming += pf.json.dumps(
-                {"type": "msg", "from": "snowie", "text": "ahoj hneď"}
-            ).encode() + b"\n"
-            events = live.poll()
-            self.assertIn("presence", [k for k, _ in events])
-            self.assertIn("msg", [k for k, _ in events])
-            contact = store.find("snowie", "pnkx")
-            self.assertEqual(contact.unread, 1)
-            self.assertEqual(
-                store.messages_for(contact)[-1].text, "ahoj hneď")
-            # Odoslanie cez tú istú reláciu, ack aktualizuje stav.
-            msg = live.send(contact, "odpoveď")
-            store.add_message(contact, msg)
-            self.assertEqual(sock.sent[-1]["type"], "msg")
-            sock.incoming += pf.json.dumps(
-                {"type": "ack", "delivered": True}).encode() + b"\n"
-            live.poll()
-            self.assertEqual(msg.state, "doručená cez PNKX")
 
 
 class TestLiveHub(unittest.TestCase):

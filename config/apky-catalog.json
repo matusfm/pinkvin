@@ -50,7 +50,7 @@
     {
       "category": "K. appky",
       "command": "pinkchat",
-      "desc": "Multitool komunikátor: PNKX, Jami, Signal, WhatsApp, Matrix, XMPP, Mastodon, Bluesky, SimpleX, Delta Chat a Briar podľa nastavených kont. PNKX registrácia je otvorená v CLI, chat zatiaľ bez koncového šifrovania. Prvotná verzia 0.1.0, súčasť pinK.vin 0.4.",
+      "desc": "Multitool komunikátor: Jami, Signal, WhatsApp, Matrix, XMPP, Mastodon, Bluesky, SimpleX, Delta Chat a Briar podľa nastavených kont. Prvotná verzia 0.1.0, súčasť pinK.vin 0.4.",
       "id": "pinkchat",
       "name": "pinK.chat",
       "optional": false,
@@ -136,5 +136,5 @@
     }
   ],
   "name": "pinK.stuff pre pinK.vin",
-  "note": "Prvotné verzie schválené do pinK.vin 0.4, môžu mať chyby. Feedback akýmkoľvek spôsobom cez kacmar.online alebo PNKX matus@pnkx.kacmar.online."
+  "note": "Prvotné verzie schválené do pinK.vin 0.4, môžu mať chyby. Feedback akýmkoľvek spôsobom cez kacmar.online."
 }

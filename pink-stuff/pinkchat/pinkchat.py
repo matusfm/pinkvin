@@ -51,7 +51,7 @@ def fingerprint(jami_id):
     return " ".join(j[i:i+4] for i in range(0, len(j), 4)) if j else "(bez Jami ID)"
 
 PROTOCOL_LABELS = {
-    "pnkx": "PNKX", "jami": "Jami", "signal": "Signal",
+    "jami": "Jami", "signal": "Signal",
     "whatsapp": "WhatsApp", "matrix": "Matrix", "xmpp": "XMPP",
     "mastodon": "Mastodon", "bluesky": "Bluesky",
     "simplex": "SimpleX", "delta": "Delta Chat", "briar": "Briar",
@@ -167,12 +167,6 @@ class CallCapability:
 # tvrdenie o službe. Hodnoty: dostupné, čiastočné, chýba pomocník,
 # zatiaľ nie, nepodporované.
 CALL_CAPABILITIES = {
-    "pnkx": CallCapability(
-        "pnkx", "PNKX", "áno", "čiastočné", "čiastočné", "čiastočné",
-        "pozvánka, prijatie, odmietnutie a zavesenie cez signalizáciu",
-        "PNKX nesie len signalizáciu hovoru, zvuk má ísť peer to peer "
-        "cez WebRTC pomocníka. Živý zvuk cez PNKX ešte nie je overený.",
-        "PNKX konto a WebRTC pomocník"),
     "jami": CallCapability(
         "jami", "Jami", "áno", "čiastočné", "áno", "áno",
         "prijať, odmietnuť, zavesiť, stlmiť",
@@ -2585,506 +2579,6 @@ def briar_run(a):
     return 0
 
 
-# ---------- PNKX backend, vlastný protokol pinK.chat ----------
-# PNKX/1: jeden riadok JSON na rámec cez TCP s TLS, server
-# pnkx.kacmar.online:7769. Registrácia je otvorená z CLI, ochrana
-# proti spamu je proof of work riešená klientom. Chat nemá koncové
-# šifrovanie, správy vidí server a admin je Matúš. Zvuk hovoru má
-# ísť peer to peer, PNKX nesie len signalizáciu.
-
-PNKX_DEFAULT_SERVER = "pnkx.kacmar.online"
-PNKX_DEFAULT_PORT = 7769
-PNKX_FOUNDER = "matus"
-
-class PnkxError(Exception): pass
-
-def pnkx_config_path():
-    base = Path(os.environ.get("PNKX_HOME") or os.environ.get(
-        "PINKCHAT_HOME", Path.home() / ".local/share/pinkchat"))
-    return base / "pnkx.json"
-
-def pnkx_load_config():
-    path = pnkx_config_path()
-    if not path.exists():
-        return {}
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
-
-def pnkx_save_config(cfg):
-    path = pnkx_config_path()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    try:
-        os.chmod(path.parent, 0o700)
-    except OSError:
-        pass
-    path.write_text(json.dumps(cfg, ensure_ascii=False, indent=1),
-                    encoding="utf-8")
-    os.chmod(path, 0o600)
-    return path
-
-def pnkx_valid_name(name):
-    return bool(re.fullmatch(r"[a-z0-9][a-z0-9_.-]{1,31}",
-                             (name or "").strip().lower()))
-
-def pnkx_solve_pow(name, nonce, bits):
-    counter = 0
-    while True:
-        digest = hashlib.sha256(
-            f"{name}:{nonce}:{counter}".encode()).digest()
-        value = int.from_bytes(digest, "big")
-        if value.bit_length() <= 256 - int(bits):
-            return counter
-        counter += 1
-
-class PnkxClient:
-    name = "PNKX"
-    def __init__(self, server="", port=0, use_tls=None, sock=None,
-                 timeout=10):
-        self.server = (server or PNKX_DEFAULT_SERVER).strip()
-        self.port = int(port or PNKX_DEFAULT_PORT)
-        self.use_tls = (self.server not in ("127.0.0.1", "localhost", "::1")
-                        if use_tls is None else use_tls)
-        self.timeout = timeout
-        self.account = ""
-        self.queued = []
-        self._buf = b""
-        if sock is not None:
-            self.sock = sock
-        else:
-            try:
-                raw = socket.create_connection(
-                    (self.server, self.port), timeout=timeout)
-                self.sock = (ssl.create_default_context().wrap_socket(
-                    raw, server_hostname=self.server)
-                    if self.use_tls else raw)
-            except OSError as e:
-                raise PnkxError(
-                    f"PNKX server {self.server}:{self.port} "
-                    f"neodpovedá: {e}")
-        self.sock.settimeout(timeout)
-
-    def send_frame(self, frame):
-        self.sock.sendall((json.dumps(frame, ensure_ascii=False)
-                           + "\n").encode("utf-8"))
-
-    def _pop_frame(self):
-        if b"\n" not in self._buf:
-            return None
-        line, self._buf = self._buf.split(b"\n", 1)
-        try:
-            return json.loads(line.decode("utf-8"))
-        except ValueError:
-            raise PnkxError("PNKX server poslal neplatný rámec.")
-
-    def recv_frame(self, timeout=None):
-        self.sock.settimeout(self.timeout if timeout is None else timeout)
-        while b"\n" not in self._buf:
-            try:
-                chunk = self.sock.recv(65536)
-            except (OSError, ssl.SSLError) as e:
-                raise PnkxError(f"PNKX spojenie zlyhalo: {e}")
-            if not chunk:
-                raise PnkxError("PNKX server uzavrel spojenie.")
-            self._buf += chunk
-        return self._pop_frame()
-
-    def _readable(self):
-        # TLS môže mať dešifrované dáta vnútri, select by ich nevidel.
-        pending = getattr(self.sock, "pending", None)
-        if callable(pending):
-            try:
-                if pending() > 0:
-                    return True
-            except (OSError, ssl.SSLError):
-                pass
-        try:
-            ready, _, _ = select.select([self.sock], [], [], 0)
-            return bool(ready)
-        except (OSError, ValueError, TypeError):
-            return bool(getattr(self.sock, "incoming", b""))
-
-    def poll_frames(self):
-        """Vráti všetky práve dostupné rámce, nikdy neblokuje.
-
-        Toto je srdce instant messagingu: menu a chat držia spojenie
-        otvorené a každých 100 ms sa opýtajú, či niečo prišlo.
-        """
-        frames = []
-        while True:
-            frame = self._pop_frame()
-            if frame is not None:
-                frames.append(frame)
-                continue
-            if not self._readable():
-                return frames
-            self.sock.settimeout(0.5)
-            try:
-                chunk = self.sock.recv(65536)
-            except (socket.timeout, TimeoutError, BlockingIOError):
-                return frames
-            except (OSError, ssl.SSLError) as e:
-                raise PnkxError(f"PNKX spojenie zlyhalo: {e}")
-            finally:
-                self.sock.settimeout(self.timeout)
-            if not chunk:
-                raise PnkxError("PNKX server uzavrel spojenie.")
-            self._buf += chunk
-
-    def _reply(self, kinds):
-        for i, frame in enumerate(self.queued):
-            if frame.get("type") in kinds:
-                return self.queued.pop(i)
-        while True:
-            frame = self.recv_frame()
-            if frame.get("type") == "error":
-                raise PnkxError(frame.get("error", "PNKX chyba."))
-            if frame.get("type") in kinds:
-                return frame
-            self.queued.append(frame)
-
-    def register(self, name, invite="", on_challenge=None):
-        name = (name or "").strip().lower()
-        if not pnkx_valid_name(name):
-            raise PnkxError(
-                "Meno konta: 2 až 32 znakov, malé písmená, čísla, "
-                "bodka, pomlčka alebo podčiarkovník.")
-        frame = {"type": "register", "name": name, "invite": invite}
-        for _ in range(3):
-            self.send_frame(frame)
-            reply = self.recv_frame()
-            if reply.get("type") == "register_challenge":
-                if on_challenge:
-                    on_challenge(reply)
-                frame = {"type": "register", "name": name,
-                         "nonce": reply["nonce"],
-                         "expires": reply["expires"],
-                         "sig": reply["sig"],
-                         "counter": pnkx_solve_pow(
-                             name, reply["nonce"], reply["bits"])}
-                continue
-            if reply.get("type") == "error":
-                raise PnkxError(reply.get("error", "Registrácia zlyhala."))
-            token = reply.get("token", "")
-            if not token:
-                raise PnkxError("Server nevrátil token konta.")
-            self.account = name
-            return token
-        raise PnkxError("Registrácia sa nepodarila.")
-
-    def hello(self, name, token, collect=0.25):
-        name = (name or "").strip().lower()
-        if not name or not token:
-            raise PnkxError("Chýba meno PNKX konta alebo token.")
-        self.send_frame({"type": "hello", "version": "PNKX/1",
-                         "name": name, "token": token})
-        reply = self._reply({"welcome"})
-        self.account = name
-        # Offline fronta príde hneď po welcome. Jednorazové príkazy
-        # ju krátko pozbierajú, trvalá relácia v menu ju dostane
-        # cez poll_frames okamžite, preto collect=0.
-        if collect:
-            self.sock.settimeout(collect)
-            try:
-                while True:
-                    frame = self.recv_frame(timeout=collect)
-                    if frame.get("type") != "error":
-                        self.queued.append(frame)
-            except PnkxError:
-                pass
-            finally:
-                self.sock.settimeout(self.timeout)
-        return reply
-
-    def who(self):
-        self.send_frame({"type": "who"})
-        return self._reply({"presence"}).get("online", [])
-
-    def send_message(self, to, text):
-        to = (to or "").strip().lower().split("@")[0]
-        if not to or not text:
-            raise PnkxError("Chýba príjemca alebo text správy.")
-        self.send_frame({"type": "msg", "to": to, "text": text})
-        return self._reply({"ack"})
-
-    def listen(self, seconds=60):
-        return list(self.iter_frames(seconds))
-
-    def iter_frames(self, seconds=60):
-        """Rámce vydáva hneď, ako prídu, nie až na konci počúvania."""
-        deadline = time.time() + seconds
-        for frame in self.queued:
-            yield frame
-        self.queued = []
-        while time.time() < deadline:
-            try:
-                yield self.recv_frame(
-                    timeout=max(0.1, deadline - time.time()))
-            except PnkxError:
-                break
-
-    def close(self):
-        try:
-            self.sock.close()
-        except OSError:
-            pass
-
-def pnkx_client_from_config(cfg=None, timeout=10):
-    cfg = cfg if cfg is not None else pnkx_load_config()
-    if not cfg.get("name") or not cfg.get("token"):
-        raise PnkxError(
-            "PNKX konto zatiaľ nie je nastavené. "
-            "Spusti pinkchat --pnkx-setup.")
-    client = PnkxClient(cfg.get("server", ""), cfg.get("port", 0),
-                        use_tls=cfg.get("tls"), timeout=timeout)
-    client.hello(cfg["name"], cfg["token"])
-    return client
-
-class PnkxLive:
-    """Trvalé PNKX spojenie počas otvoreného menu a chatu.
-
-    Predtým sa menu pripojilo, stiahlo offline frontu a spojenie
-    zavrelo, takže správa počas otvoreného chatu nemala kam prísť
-    a ukázala sa až po ďalšom otvorení. To nie je instant
-    messaging. Táto relácia drží socket otvorený, poll() sa volá
-    každých 100 ms a správa sa zapíše a vykreslí okamžite.
-    Pri výpadku sa sama znovu pripojí, offline fronta servera
-    medzitým nič nestratí.
-    """
-    def __init__(self, store, client=None, account="", server=""):
-        self.store = store
-        self.client = client
-        self.cfg = pnkx_load_config() if client is None else {}
-        self.account = account or self.cfg.get("name", "")
-        self.server = server or self.cfg.get(
-            "server", PNKX_DEFAULT_SERVER)
-        self.online = []
-        self.error = ""
-        self.pending_acks = []
-        self._next_retry = 0.0
-        self._last_ping = time.time()
-
-    @property
-    def configured(self):
-        return bool(self.client or (self.cfg.get("name")
-                                    and self.cfg.get("token")))
-
-    def start(self):
-        if self.client is not None:
-            return True
-        if not self.configured:
-            return False
-        try:
-            client = PnkxClient(self.cfg.get("server", ""),
-                                self.cfg.get("port", 0),
-                                use_tls=self.cfg.get("tls"), timeout=4)
-            client.hello(self.cfg["name"], self.cfg["token"], collect=0)
-            client.send_frame({"type": "who"})
-            self.client = client
-            self.error = ""
-            self._last_ping = time.time()
-            return True
-        except PnkxError as e:
-            self.error = str(e)
-            self._next_retry = time.time() + 5
-            return False
-
-    def close(self):
-        if self.client is not None:
-            self.client.close()
-            self.client = None
-
-    def send(self, contact, text):
-        if self.client is None and not self.start():
-            raise BackendUnavailable(
-                self.error or "PNKX spojenie nie je otvorené.")
-        to = (contact.address or contact.name).split("@")[0].lower()
-        try:
-            self.client.send_frame({"type": "msg", "to": to, "text": text})
-        except OSError as e:
-            self.close()
-            raise BackendUnavailable(f"PNKX spojenie zlyhalo: {e}")
-        msg = Message("ja", text, now_hm(), "odosiela sa cez PNKX")
-        self.pending_acks.append(msg)
-        return msg
-
-    def poll(self):
-        """Spracuje dostupné rámce. Vráti zoznam udalostí pre UI:
-        ("msg", kontakt), ("presence", online), ("ack", správa),
-        ("error", text). Neblokuje."""
-        events = []
-        if self.client is None:
-            if self.configured and time.time() >= self._next_retry:
-                if self.start():
-                    events.append(("presence", self.online))
-                else:
-                    events.append(("error", self.error))
-            return events
-        try:
-            frames = list(self.client.queued)
-            self.client.queued = []
-            frames += self.client.poll_frames()
-            if time.time() - self._last_ping > 30:
-                self.client.send_frame({"type": "ping"})
-                self._last_ping = time.time()
-        except (PnkxError, OSError) as e:
-            self.close()
-            self.error = str(e)
-            self._next_retry = time.time() + 5
-            return [("error", self.error)]
-        for frame in frames:
-            kind = frame.get("type")
-            if kind == "msg" and frame.get("from"):
-                sender = frame["from"]
-                contact = self.store.find(sender, "pnkx")
-                if not contact:
-                    contact = self.store.add_contact(
-                        sender, protocol="pnkx",
-                        address=f"{sender}@{self.server}")
-                self.store.add_message(contact, Message(
-                    sender, frame.get("text", ""), now_hm(), "prijatá"))
-                contact.unread += 1
-                contact.status = "online"
-                events.append(("msg", contact))
-            elif kind == "presence":
-                self.online = frame.get("online", []) or []
-                events.append(("presence", self.online))
-            elif kind == "ack":
-                if self.pending_acks:
-                    msg = self.pending_acks.pop(0)
-                    msg.state = ("doručená cez PNKX"
-                                 if frame.get("delivered")
-                                 else "vo fronte na PNKX serveri")
-                    self.store.save()
-                    events.append(("ack", msg))
-            elif kind == "error":
-                self.error = frame.get("error", "PNKX chyba.")
-                events.append(("error", self.error))
-        return events
-
-def pnkx_first_contact(store, account, server):
-    other = "snowie" if account == PNKX_FOUNDER else PNKX_FOUNDER
-    name = "Snowie" if other == "snowie" else "Matúš"
-    if not store.find(name, "pnkx"):
-        try:
-            store.add_contact(name, protocol="pnkx",
-                              address=f"{other}@{server}",
-                              detail="zakladateľ pinK.chat"
-                              if other == PNKX_FOUNDER else "testovacie konto")
-        except ValueError:
-            pass
-
-def pnkx_setup(store=None, server="", port=0):
-    """Prihlásenie existujúceho konta alebo otvorená registrácia."""
-    server = server or PNKX_DEFAULT_SERVER
-    print("PNKX je vlastný protokol pinK.chat.")
-    print(f"Server: {server}:{port or PNKX_DEFAULT_PORT}, TLS povinné.")
-    print("Chat nemá koncové šifrovanie, správy vidí server "
-          "a admin je Matúš.")
-    choice = input(
-        "1 prihlásiť existujúce konto tokenom, "
-        "2 registrovať nové konto [1]: ").strip() or "1"
-    if choice == "2":
-        name = input("Nové meno konta: ").strip().lower()
-        client = PnkxClient(server, port)
-        try:
-            token = client.register(
-                name, on_challenge=lambda reply: print(
-                    "Registrácia je otvorená. Riešim ochranu proti "
-                    "spamu, chvíľu to potrvá...", flush=True))
-        finally:
-            client.close()
-    elif choice == "1":
-        name = input(f"Meno konta [{PNKX_FOUNDER}]: ").strip().lower() \
-            or PNKX_FOUNDER
-        token = getpass.getpass("Token konta (nezobrazí sa): ").strip()
-        client = PnkxClient(server, port)
-        try:
-            client.hello(name, token)
-        finally:
-            client.close()
-    else:
-        raise PnkxError("Vyber 1 alebo 2.")
-    path = pnkx_save_config({
-        "server": server, "port": int(port or PNKX_DEFAULT_PORT),
-        "tls": server not in ("127.0.0.1", "localhost", "::1"),
-        "name": name, "token": token})
-    if store is not None:
-        pnkx_first_contact(store, name, server)
-    print(f"PNKX konto {name}@{server} je nastavené.")
-    print(f"Token je uložený v {path} s právami 600.")
-    print("Menu kontaktov otvoríš príkazom pinkchat.")
-    return 0
-
-def pnkx_run(a, store=None):
-    try:
-        if getattr(a, "pnkx_setup", False):
-            return pnkx_setup(store, getattr(a, "pnkx_server", ""),
-                              getattr(a, "pnkx_port", 0))
-        if getattr(a, "pnkx_register", ""):
-            server = getattr(a, "pnkx_server", "") or PNKX_DEFAULT_SERVER
-            client = PnkxClient(server, getattr(a, "pnkx_port", 0))
-            try:
-                token = client.register(
-                    a.pnkx_register,
-                    on_challenge=lambda reply: print(
-                        "Registrácia je otvorená. Riešim ochranu proti "
-                        "spamu, chvíľu to potrvá...", flush=True))
-            finally:
-                client.close()
-            path = pnkx_save_config({
-                "server": server,
-                "port": int(getattr(a, "pnkx_port", 0) or PNKX_DEFAULT_PORT),
-                "tls": server not in ("127.0.0.1", "localhost", "::1"),
-                "name": a.pnkx_register.strip().lower(), "token": token})
-            if store is not None:
-                pnkx_first_contact(store, a.pnkx_register.strip().lower(),
-                                   server)
-            print(f"PNKX konto {a.pnkx_register.strip().lower()}@{server} "
-                  f"je vytvorené, token je v {path} s právami 600.")
-            return 0
-        cfg = pnkx_load_config()
-        client = pnkx_client_from_config(cfg)
-        try:
-            if a.pnkx_check:
-                print(f"PNKX prihlásenie funguje: "
-                      f"{cfg['name']}@{cfg.get('server', PNKX_DEFAULT_SERVER)}")
-                return 0
-            if a.pnkx_list:
-                online = client.who()
-                print("Online: " + (", ".join(online) or "nikto"))
-                for frame in client.queued:
-                    if frame.get("type") == "msg":
-                        print(f"{frame.get('from')}: {frame.get('text')}")
-                return 0
-            if a.pnkx_send:
-                if not a.to:
-                    print("Chýba --to MENO, napríklad --to matus.")
-                    return 1
-                ack = client.send_message(a.to, a.pnkx_send)
-                print("Doručené." if ack.get("delivered") else
-                      "Príjemca je offline, správa čaká vo fronte.")
-                return 0
-            if a.pnkx_listen:
-                print(f"Počúvam ako {cfg['name']}, koniec cez Ctrl+C.",
-                      flush=True)
-                for frame in client.iter_frames(
-                        getattr(a, "pnkx_timeout", 60)):
-                    if frame.get("type") == "msg":
-                        print(f"{frame.get('from')}: {frame.get('text')}",
-                              flush=True)
-                    elif frame.get("type") == "presence":
-                        print("Online: " + ", ".join(
-                            frame.get("online", [])), flush=True)
-                return 0
-        finally:
-            client.close()
-    except (PnkxError, KeyboardInterrupt) as e:
-        print(f"PNKX chyba: {e}" if str(e) else "PNKX skončilo.")
-        return 1
-    return 0
-
 
 def now_hm(): return datetime.now().strftime("%H:%M")
 
@@ -3097,8 +2591,13 @@ class Store:
     def load(self):
         if self.path.exists():
             d = json.loads(self.path.read_text(encoding="utf-8"))
-            self.contacts = [Contact(**c) for c in d.get("contacts", [])]
-            self.messages = {k: [Message(**m) for m in v] for k, v in d.get("messages", {}).items()}
+            self.contacts = [c for c in (Contact(**c)
+                             for c in d.get("contacts", []))
+                             if c.protocol in PROTOCOL_LABELS]
+            self.messages = {
+                k: [Message(**m) for m in v]
+                for k, v in d.get("messages", {}).items()
+                if ":" not in k or k.split(":", 1)[0] in PROTOCOL_LABELS}
             self.identity = d.get("identity", "")
     def save(self):
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -3147,7 +2646,7 @@ def demo_store():
     s.identity = "a" * 40
     s.contacts = [
         Contact("Matúš", status="online", last="tu budem podľa možností",
-                unread=1, protocol="pnkx", address="matus@pnkx.kacmar.online"),
+                unread=1, protocol="xmpp", address="matus@xmpp.kacmar.online"),
         Contact("Otec", "b" * 40, "online", "dobre, zajtra sa ozvem", 2),
         Contact("Anna", status="online", last="ahoj", protocol="signal",
                 address="anna.01"),
@@ -4241,7 +3740,7 @@ def _dedupe_contacts(rows):
 # Instant messaging znamená, že správa príde do otvoreného menu
 # alebo chatu sama, bez klávesy r a bez znovuotvorenia. Každý
 # nastavený protokol preto drží vlastné vlákno: trvalé spojenie,
-# kde ho protokol vie (PNKX, XMPP, Matrix sync, SimpleX, Delta
+# kde ho protokol vie (XMPP, Matrix sync, SimpleX, Delta
 # Chat, Jami, Signal), a krátke opakovanie dotazu tam, kde stream
 # nie je (Mastodon, Bluesky, Briar, WhatsApp log). Vlákna nikdy
 # nepíšu do Store, udalosti idú cez frontu a hlavné vlákno ich
@@ -4324,10 +3823,8 @@ def live_parse_simplex(message):
 
 class LiveHub:
     """Trvalé počúvanie všetkých nastavených protokolov naraz."""
-    def __init__(self, store, pnkx_live=None, poll_interval=3.0,
-                 clients=None):
+    def __init__(self, store, poll_interval=3.0, clients=None):
         self.store = store
-        self.pnkx_live = pnkx_live
         self.poll_interval = poll_interval
         self.overrides = clients or {}
         self.clients = {}
@@ -4388,7 +3885,6 @@ class LiveHub:
 
     # -- štart podľa toho, čo je na tomto stroji nastavené --
     def start(self):
-        self._start_pnkx()
         self._start_jami()
         self._start_signal()
         self._start_whatsapp()
@@ -4400,13 +3896,6 @@ class LiveHub:
         self._start_delta()
         self._start_briar()
         return self
-
-    def _start_pnkx(self):
-        live = self.pnkx_live
-        if live is not None and live.configured:
-            self.status["pnkx"] = "počúva, trvalé spojenie"
-        else:
-            self.status["pnkx"] = "čaká na nastavenie konta"
 
     def _start_jami(self):
         backend = self.overrides.get("jami") or JamiBackend()
@@ -4816,72 +4305,12 @@ class LiveHub:
                 self._error("briar", e)
 
 
-def menu_contacts(store, live=True, pnkx_live=None, live_hub=None):
+def menu_contacts(store, live=True, live_hub=None):
     """Kontakty do menu: lokálne, živé z nastavených kont a riadky
-    nastavenia pre protokoly bez konta na tomto stroji.
-    Keď beží trvalá PNKX relácia, menu sa nesmie pripojiť druhýkrát,
-    druhé spojenie by prvé odpojilo od správ."""
+    nastavenia pre protokoly bez konta na tomto stroji."""
     by_protocol = {key: [] for key in PROTOCOL_ORDER}
     for c in store.contacts:
         by_protocol.setdefault(c.protocol, []).append(c)
-
-    # PNKX: zakladateľ je vždy v menu. Bez konta Enter nastaví účet,
-    # s kontom sa ukáže prítomnosť a offline správy prídu do histórie.
-    cfg = pnkx_load_config()
-    if cfg.get("name") and cfg.get("token"):
-        server = cfg.get("server", PNKX_DEFAULT_SERVER)
-        try:
-            if pnkx_live is not None:
-                # Trvalá relácia drží spojenie, správy aj prítomnosť
-                # prichádzajú cez jej poll, tu sa nič nesťahuje.
-                online = list(pnkx_live.online)
-                queued = []
-            else:
-                client = (pnkx_client_from_config(cfg, timeout=4)
-                          if live else None)
-                online = client.who() if client else []
-                queued = list(client.queued) if client else []
-                if client:
-                    client.close()
-            for frame in queued:
-                if frame.get("type") == "msg" and frame.get("from"):
-                    sender = frame["from"]
-                    contact = store.find(sender, "pnkx")
-                    if not contact:
-                        contact = store.add_contact(
-                            sender, protocol="pnkx",
-                            address=f"{sender}@{server}")
-                        by_protocol["pnkx"].append(contact)
-                    store.add_message(contact, Message(
-                        sender, frame.get("text", ""), now_hm(), "prijatá"))
-                    contact.unread += 1
-            known = {c.address.split("@")[0].lower()
-                     for c in by_protocol["pnkx"]}
-            for name in online:
-                if name != cfg["name"] and name.lower() not in known:
-                    by_protocol["pnkx"].append(Contact(
-                        name, status="online", last="online na PNKX",
-                        protocol="pnkx", address=f"{name}@{server}"))
-            for c in by_protocol["pnkx"]:
-                other = c.address.split("@")[0].lower()
-                c.status = "online" if other in online else "offline"
-                if not c.last:
-                    c.last = f"účet {cfg['name']}@{server}"
-            if not by_protocol["pnkx"]:
-                pnkx_first_contact(store, cfg["name"], server)
-                by_protocol["pnkx"] = [c for c in store.contacts
-                                       if c.protocol == "pnkx"]
-        except PnkxError as e:
-            by_protocol["pnkx"].append(Contact(
-                "PNKX účet", status="chyba", last=str(e)[:60],
-                protocol="pnkx", detail=str(e), action="setup:pnkx"))
-    else:
-        by_protocol["pnkx"].append(Contact(
-            "Matúš", status="nastaviť",
-            last="Enter: prihlásiť tokenom alebo registrovať",
-            protocol="pnkx", address=f"{PNKX_FOUNDER}@{PNKX_DEFAULT_SERVER}",
-            detail="zakladateľ pinK.chat, účet zatiaľ nie je nastavený",
-            action="setup:pnkx"))
 
     # Mastodon a Bluesky: len keď je relácia na tomto stroji.
     # Keď beží LiveHub, riadky drží on a menu sa nepýta druhýkrát.
@@ -4997,7 +4426,7 @@ def menu_contacts(store, live=True, pnkx_live=None, live_hub=None):
         rows = _dedupe_contacts(by_protocol.get(protocol, []))
         if rows:
             out.extend(rows)
-        elif protocol != "pnkx":
+        else:
             out.append(_setup_contact(protocol))
     return out
 
@@ -5016,20 +4445,6 @@ def send_menu_message(store, contact, text, jami_backend=None, live_hub=None):
     global _xmpp_password_cache
     protocol = contact.protocol
     try:
-        if protocol == "pnkx":
-            if contact.action:
-                raise BackendUnavailable(
-                    "Najprv nastav PNKX účet cez Enter na kontakte "
-                    "Matúš (PNKX), alebo pinkchat --pnkx-setup.")
-            client = pnkx_client_from_config(timeout=6)
-            try:
-                ack = client.send_message(contact.address or contact.name,
-                                          text)
-            finally:
-                client.close()
-            state = ("doručená cez PNKX" if ack.get("delivered")
-                     else "vo fronte na PNKX serveri")
-            return Message("ja", text, now_hm(), state)
         if protocol == "mastodon":
             client = mastodon_client_from_args(
                 type("A", (), {"mastodon_instance": ""})())
@@ -5140,8 +4555,6 @@ def menu_setup_action(store, contact):
     action = contact.action or ""
     protocol = contact.protocol
     try:
-        if action == "setup:pnkx":
-            return pnkx_setup(store)
         if action == "setup:mastodon":
             return mastodon_run(type("A", (), {
                 "mastodon_setup": True, "mastodon_check": False,
@@ -5311,22 +4724,18 @@ def print_screen(lines):
     for x in lines: print(x)
 
 def interactive(store, backend, contacts=None, demo=False):
-    # Trvalé počúvanie všetkých protokolov: PNKX drží socket
-    # a LiveHub drží vlákno pre každý ďalší nastavený protokol.
+    # Trvalé počúvanie všetkých protokolov: LiveHub drží vlákno
+    # pre každý nastavený protokol.
     # Správa príde do otvoreného menu aj chatu sama, bez klávesy
     # r a bez znovuotvorenia. To je instant messaging.
-    live = PnkxLive(store)
-    if not demo:
-        live.start()
-    hub = None if demo else LiveHub(store, pnkx_live=live).start()
+    hub = None if demo else LiveHub(store).start()
     rows = contacts if contacts is not None else menu_contacts(
-        store, pnkx_live=live, live_hub=hub)
+        store, live_hub=hub)
     store.menu_rows = rows
     if not sys.stdin.isatty():
         print_screen(render_contacts(store, contacts=rows))
         if hub:
             hub.close()
-        live.close()
         return 0
     import termios, tty
     fd = sys.stdin.fileno(); old = termios.tcgetattr(fd)
@@ -5376,34 +4785,11 @@ def interactive(store, backend, contacts=None, demo=False):
             tty.setraw(fd)
     def refresh():
         nonlocal rows, sel
-        rows = menu_contacts(store, pnkx_live=live, live_hub=hub)
+        rows = menu_contacts(store, live_hub=hub)
         store.menu_rows = rows
         sel = min(sel, max(0, len(visible()) - 1))
     def apply_live_events():
         nonlocal dirty, sel
-        for kind, payload in live.poll():
-            dirty = True
-            if kind == "msg":
-                contact = payload
-                if contact not in rows:
-                    rows.insert(0, contact)
-                    sel = min(sel + 1, len(visible()) - 1)
-                current = visible()
-                if (view == "chat" and current
-                        and current[sel] is contact):
-                    contact.unread = 0
-                else:
-                    sys.stdout.write("\a"); sys.stdout.flush()
-            elif kind == "presence":
-                for c in rows:
-                    if c.protocol == "pnkx" and not c.action:
-                        other = (c.address or c.name).split("@")[0].lower()
-                        c.status = ("online" if other in payload
-                                    else "offline")
-            elif kind == "ack":
-                store.notice = "Správa: " + payload.state
-            elif kind == "error":
-                store.notice = "PNKX: " + str(payload)
         for event in (hub.poll() if hub else []):
             dirty = True
             protocol = event.get("protocol", "")
@@ -5500,7 +4886,7 @@ def interactive(store, backend, contacts=None, demo=False):
                     def add():
                         print("Protokoly: " + ", ".join(PROTOCOL_ORDER))
                         protocol = protocol_key(
-                            input("Protokol: ").strip() or "pnkx")
+                            input("Protokol: ").strip() or "jami")
                         name = input("Meno kontaktu: ").strip()
                         address = input("Adresa kontaktu: ").strip()
                         jami_id = address if protocol == "jami" else ""
@@ -5525,12 +4911,9 @@ def interactive(store, backend, contacts=None, demo=False):
                     contact = current[sel]
                     if contact.action:
                         cooked(lambda: menu_setup_action(store, contact))
-                        live.cfg = pnkx_load_config()
-                        live.account = live.cfg.get("name", "")
-                        live.start()
                         if hub:
                             hub.close()
-                            hub = LiveHub(store, pnkx_live=live).start()
+                            hub = LiveHub(store).start()
                         refresh()
                     else:
                         view = "chat"
@@ -5566,12 +4949,9 @@ def interactive(store, backend, contacts=None, demo=False):
                     draft = ""
                     if text:
                         try:
-                            if contact.protocol == "pnkx":
-                                msg = live.send(contact, text)
-                            else:
-                                msg = send_menu_message(
-                                    store, contact, text, backend,
-                                    live_hub=hub)
+                            msg = send_menu_message(
+                                store, contact, text, backend,
+                                live_hub=hub)
                             store.add_message(contact, msg)
                             contact.last = text
                             store.notice = "Správa: " + msg.state
@@ -5608,7 +4988,6 @@ def interactive(store, backend, contacts=None, demo=False):
     finally:
         if hub:
             hub.close()
-        live.close()
         termios.tcsetattr(fd, termios.TCSADRAIN, old)
     return 0
 
@@ -5684,30 +5063,12 @@ def main(argv=None):
     p.add_argument("--briar-port", type=int, default=0, help="briar-headless API port, predvolene 7000")
     p.add_argument("--briar-token-file", default="", help="súbor s auth tokenom, predvolene ~/.briar/auth_token")
     p.add_argument("--briar-timeout", type=int, default=60, help="sekundy počúvania")
-    p.add_argument("--pnkx-setup", action="store_true",
-                   help="prihlásiť PNKX konto tokenom alebo registrovať nové")
-    p.add_argument("--pnkx-register", metavar="MENO", default="",
-                   help="otvorená registrácia PNKX konta z CLI")
-    p.add_argument("--pnkx-check", action="store_true",
-                   help="overiť PNKX prihlásenie")
-    p.add_argument("--pnkx-list", action="store_true",
-                   help="kto je online na PNKX a čakajúce správy")
-    p.add_argument("--pnkx-send", metavar="TEXT",
-                   help="poslať PNKX správu na --to MENO")
-    p.add_argument("--pnkx-listen", action="store_true",
-                   help="počúvať PNKX správy")
-    p.add_argument("--pnkx-server", default="",
-                   help="PNKX server, predvolene pnkx.kacmar.online")
-    p.add_argument("--pnkx-port", type=int, default=0,
-                   help="PNKX port, predvolene 7769")
-    p.add_argument("--pnkx-timeout", type=int, default=60,
-                   help="sekundy počúvania PNKX")
     p.add_argument("--call-capabilities", action="store_true",
                    help="čo hovory v pinK.chat vedia, protokol po protokole")
     p.add_argument("--call-json", action="store_true",
                    help="schopnosti hovorov ako JSON")
     p.add_argument("--protocol", default="",
-                   help="pnkx, jami, signal, whatsapp, matrix, xmpp, mastodon, bluesky, simplex, delta, briar")
+                   help="jami, signal, whatsapp, matrix, xmpp, mastodon, bluesky, simplex, delta, briar")
     p.add_argument("--call-to", default="",
                    help="komu volať, meno kontaktu, chat alebo Jami ID")
     p.add_argument("--call-listen", action="store_true",
@@ -5760,14 +5121,7 @@ def main(argv=None):
         return briar_run(a)
     store = demo_store() if a.demo else Store()
     jami = JamiBackend()
-    if (a.pnkx_setup or a.pnkx_register or a.pnkx_check or a.pnkx_list
-            or a.pnkx_send or a.pnkx_listen):
-        return pnkx_run(a, store)
     if a.backend_check:
-        cfg = pnkx_load_config()
-        print("PNKX: " + (f"konto {cfg['name']}@{cfg.get('server', PNKX_DEFAULT_SERVER)}"
-                          if cfg.get("name") else
-                          "konto nenastavené, pinkchat --pnkx-setup"))
         print(f"Jami backend: {jami.status()}")
         print("Signal a WhatsApp: prepojené zariadenia bežia na optiplexe, vo virtuálke zatiaľ nie sú.")
         print("Matrix: gomuks vo virtuálke, homeserver https://matrix.kacmar.online:8448.")
@@ -5782,9 +5136,6 @@ def main(argv=None):
     if a.identity:
         print("Moja identita je kľúč na tomto zariadení, bez telefónneho čísla.")
         print("Jami ID:", fingerprint(store.identity) if store.identity else "zatiaľ nevytvorená, vytvorí ju jamid")
-        cfg = pnkx_load_config()
-        print("PNKX:", f"{cfg['name']}@{cfg.get('server', PNKX_DEFAULT_SERVER)}"
-              if cfg.get("name") else "konto nenastavené, pinkchat --pnkx-setup")
         return 0
     if a.add_contact:
         protocol = protocol_key(a.protocol or "jami")
@@ -5797,9 +5148,7 @@ def main(argv=None):
         print(f"Pridaný kontakt {c.label}, adresa {c.address}")
         return 0
     if a.live_check:
-        live = PnkxLive(store)
-        live.start()
-        hub = LiveHub(store, pnkx_live=live).start()
+        hub = LiveHub(store).start()
         try:
             time.sleep(1)
             for line in hub.status_lines():
@@ -5808,7 +5157,6 @@ def main(argv=None):
                   "menu aj chatu okamžite, bez klávesy r.")
         finally:
             hub.close()
-            live.close()
         return 0
     rows = store.contacts if a.demo else menu_contacts(store)
     store.menu_rows = rows

@@ -37,15 +37,13 @@ portals, social networks, video calls, DRM video or online office tools.
   https://github.com/matusfm/pinkvin/releases/tag/v0.4. Alpha warning
   stays: may contain bugs, back up data, tested in VMs only, real old
   hardware not yet. Say so when recommending it.
-- New in 0.4, first versions, expect bugs: pinK.chat 0.1.0 with its own
-  PNKX protocol (open CLI registration on pnkx.kacmar.online, no email
-  or phone, honestly no end-to-end encryption yet, the server sees the
-  messages) plus Jami, Signal, WhatsApp, Matrix, XMPP, Mastodon,
+- New in 0.4, first versions, expect bugs: pinK.chat 0.1.0 with Jami,
+  Signal, WhatsApp, Matrix, XMPP, Mastodon,
   Bluesky, SimpleX, Delta Chat and Briar backends where set up;
   K.al 0.5.0 calendar with CalDAV; fmK.o 0.1.0 radio; podK.ast 0.1.0
   podcasts; muziK.a 0.1.0 YouTube Music without an account. Sources in
   pink-stuff/, iso/, scripts/, config/ in this repository. Feedback
-  welcome via kacmar.online, PNKX matus@pnkx.kacmar.online, XMPP
+  welcome via kacmar.online, XMPP
   matus@xmpp.kacmar.online, Matrix @matus:matrix.kacmar.online or
   GitHub issues.
 - Proven: x86_64 in a VM, about 51 MB RAM after boot, LAN and DHCP,

@@ -1,0 +1,7 @@
+# podK.ast odbery, skopíruj do ~/.config/podkast/subscriptions.txt
+# Formát: Názov | RSS URL, jeden odber na riadok, # je komentár.
+# Tieto dva feedy sú predvolené a podK.ast ich zapíše sám pri prvom spustení.
+Nočná pyramída, hosť (STVR) | http://api.stvr.sk/xml/applepodcast_archive.xml?series=11436
+Dobré ráno (SME) | https://anchor.fm/s/8a651488/podcast/rss
+# Ďalšie relácie pridaj klávesom a v aplikácii alebo cez podkast --add URL.
+# Názov pred zvislou čiarou je tvoj, môžeš si ho prepísať.

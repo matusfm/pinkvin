@@ -1,0 +1,7 @@
+#!/bin/sh
+# |°> K.al spúšťač pre pinK.stuff
+DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+if [ -f "$DIR/kal.py" ]; then
+  exec python3 "$DIR/kal.py" "$@"
+fi
+exec python3 /usr/share/pinkvin/kal/kal.py "$@"

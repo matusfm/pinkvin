@@ -1,0 +1,7 @@
+#!/bin/sh
+# |°> fmK.o spúšťač pre pinK.stuff
+DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+if [ -f "$DIR/fmko.py" ]; then
+  exec python3 "$DIR/fmko.py" "$@"
+fi
+exec python3 /usr/share/pinkvin/fmko/fmko.py "$@"

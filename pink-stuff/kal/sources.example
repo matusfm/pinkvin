@@ -1,0 +1,17 @@
+# K.al zdroje, skopíruj do ~/.config/kal/sources.txt
+# iCal formát: názov|URL alebo cesta, jeden zdroj na riadok.
+# Verejný iCal link je len na čítanie, bez účtu a bez hesla.
+# sviatky|https://example.com/sviatky.ics
+# rodina|webcal://example.com/rodina.ics
+# lokálny súbor|/home/pinkvin/kalendar.ics
+#
+# CalDAV kolekcie vie K.al objaviť samo zo servera:
+# kal --discover https://cloud.example.com --user matus --save-sources
+# Stačí aj emailová adresa, server sa nájde cez DNS SRV a well-known:
+# kal --discover matus@example.com --save-sources
+#
+# CalDAV formát: caldav|názov|URL kolekcie|používateľ|ENV_S_HESLOM
+# Posledné pole je názov premennej prostredia s heslom, nie heslo.
+# Bez neho sa použije KAL_CALDAV_PASSWORD, inak sa K.al opýta.
+# caldav|osobný|https://cloud.example.com/remote.php/dav/calendars/matus/personal/|matus
+# caldav|práca|https://dav.example.com/calendars/matus/work/|matus|KAL_HESLO_PRACA

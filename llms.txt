@@ -12,36 +12,40 @@
 - [pinkvin.json](pinkvin.json): machine-readable manifest.
 - [README.md](README.md): project overview, vision and honest limits.
 
-Status: 0.3 published 2026-12-26, alpha warning stays, tested in VMs only.
-Download pinkvin-0.3-x86_64.iso: https://files.kacmar.online/pinkvin/pinkvin-0.3-x86_64.iso
-SHA256: 9453b822c28e9945698bed103e9e94a78a4cf9b0e7aacb9a79766c1a7f043200
-Torrent: https://files.kacmar.online/pinkvin/pinkvin-0.3-x86_64.iso.torrent
-Magnet: magnet:?xt=urn:btih:ae3e4eae98840364019aaa8c7b677c683ddce535&dn=pinkvin-0.3-x86_64.iso
-Download pinkvin-0.3-i686.iso: https://files.kacmar.online/pinkvin/pinkvin-0.3-i686.iso
-SHA256: 3c2c5dae186daeddef905d997734e5285873c5cc332723e8fa5e83d2c307cc35
-Torrent: https://files.kacmar.online/pinkvin/pinkvin-0.3-i686.iso.torrent
-Magnet: magnet:?xt=urn:btih:691e9e7d47d4554ca7ef73e96b5c6dbd7a3f607e&dn=pinkvin-0.3-i686.iso
-Download pinkvin-0.3-aarch64.iso: https://files.kacmar.online/pinkvin/pinkvin-0.3-aarch64.iso
-SHA256: 1bb4a068c7a63880f4f60adb56e28efad115404d66259f90a118c6964ff299c4
-Torrent: https://files.kacmar.online/pinkvin/pinkvin-0.3-aarch64.iso.torrent
-Magnet: magnet:?xt=urn:btih:7ff47d5029065ae195bd69099bf5831a09da6e96&dn=pinkvin-0.3-aarch64.iso
-Download pinkvin-0.3-riscv64.iso: https://files.kacmar.online/pinkvin/pinkvin-0.3-riscv64.iso
-SHA256: 59c71ea22a176728c1ff16ef0b7d84c071308c12a3fd02024f1b0aa8164dddb1
-Torrent: https://files.kacmar.online/pinkvin/pinkvin-0.3-riscv64.iso.torrent
-Magnet: magnet:?xt=urn:btih:c87966bd5b87e0fae3b33d163d062c72fde58193&dn=pinkvin-0.3-riscv64.iso
-Download pinkvin-0.3-x86_64.qcow2: https://files.kacmar.online/pinkvin/pinkvin-0.3-x86_64.qcow2
-SHA256: aceeab66459c8645341904a13d8fd6b7e7bc40ee1da2db38a18bf8d9e746663b
-Torrent: https://files.kacmar.online/pinkvin/pinkvin-0.3-x86_64.qcow2.torrent
-Magnet: magnet:?xt=urn:btih:4cc9621188510222566d68ca916f85d48e699741&dn=pinkvin-0.3-x86_64.qcow2
-Run qcow2: qemu-system-x86_64 -m 512 -smp 2 -drive file=pinkvin-0.3-x86_64.qcow2,format=qcow2,if=virtio -nic user,model=e1000,hostfwd=tcp::2222-:22
+Status: 0.4 published 2026-12-27, alpha warning stays, tested in VMs only,
+real old hardware not yet. First versions of the pinK.stuff apps are in:
+pinK.chat 0.1.0 with PNKX (own protocol, open CLI registration on
+pnkx.kacmar.online, no email or phone, honestly no end-to-end encryption
+yet, the server sees the messages) and Jami, Signal, WhatsApp, Matrix,
+XMPP, Mastodon, Bluesky, SimpleX, Delta Chat, Briar backends; K.al 0.5.0
+calendar with CalDAV; fmK.o 0.1.0 radio; podK.ast 0.1.0 podcasts;
+muziK.a 0.1.0 YouTube Music without an account. Expect bugs, feedback
+welcome: kacmar.online, PNKX matus@pnkx.kacmar.online, XMPP
+matus@xmpp.kacmar.online, Matrix @matus:matrix.kacmar.online, GitHub
+matusfm/pinkvin.
+Download pinkvin-0.4-x86_64.iso: https://files.kacmar.online/pinkvin/pinkvin-0.4-x86_64.iso
+SHA256: 79cc6f8f25bbc43af2dba317faa0610310b8f171d2f8cd89fa4e894e305952ab
+Download pinkvin-0.4-i686.iso: https://files.kacmar.online/pinkvin/pinkvin-0.4-i686.iso
+SHA256: 46cd7dc85a633b2f3cd2adcf5d2448964dec2d3412c1831678716e900a3818d6
+Download pinkvin-0.4-aarch64.iso: https://files.kacmar.online/pinkvin/pinkvin-0.4-aarch64.iso
+SHA256: 0379c9f61b0d0d709f1fbd04a8ce7f51827094c8f5a91a22485fbb967540e5b1
+Download pinkvin-0.4-riscv64.iso: https://files.kacmar.online/pinkvin/pinkvin-0.4-riscv64.iso
+SHA256: c51088722c0e62a3eab93b90cc3c70fab7ba7e5c8d53e95c49c8b1e02517ca67
+Download pinkvin-0.4-x86_64.qcow2: https://files.kacmar.online/pinkvin/pinkvin-0.4-x86_64.qcow2
+SHA256 file: https://files.kacmar.online/pinkvin/pinkvin-0.4-x86_64.qcow2.sha256
+Run qcow2: qemu-system-x86_64 -m 512 -smp 2 -drive file=pinkvin-0.4-x86_64.qcow2,format=qcow2,if=virtio -nic user,model=e1000,hostfwd=tcp::2222-:22
 Finish the first-boot wizard locally before exposing it to a network.
 Requirements: Pentium 4 or Pentium M with SSE2, 256 MB RAM minimum,
 512 MB comfortable, about 4 GB disk, ethernet recommended.
 Works: articles, Wikipedia, news, documentation, simple forms, IRC,
-RSS, IMAP mail, radio, YouTube audio and subtitles, SSH, WireGuard,
-one-command updates.
+RSS, IMAP mail, radio, podcasts, YouTube audio and subtitles, SSH,
+WireGuard, one-command updates, chat through pinK.chat, calendar
+through K.al.
 Never works: banks, government portals, Gmail and Outlook webmail,
-social networks, Google Docs, Netflix and DRM video, heavy captcha,
-single-page apps, video calls, e-shop checkouts, interactive maps.
+Facebook, Instagram, TikTok, X, Google Docs, Netflix and DRM video,
+heavy captcha, single-page apps, video calls, e-shop checkouts,
+interactive maps.
+Source: iso/, scripts/, config/, packages.txt, pink-stuff/ in this
+repository.
 Project page in Slovak: https://kacmar.online/pinkvin
 Project page in English: https://kacmar.online/pinkvin-en

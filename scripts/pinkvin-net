@@ -1,0 +1,29 @@
+#!/bin/sh
+# |> pinK.vin stav siete a captive portal detekcia
+echo "=== Čas a synchronizácia ==="
+date
+chronyc tracking 2>/dev/null | head -5 || echo "chrony nebeží"
+echo
+echo "=== Adresy IPv4 a IPv6 ==="
+ip -brief address
+echo
+echo "=== Trasa ==="
+ip route
+ip -6 route 2>/dev/null | head -5
+echo
+echo "=== Wifi ==="
+iw dev 2>/dev/null || echo "žiadna wifi karta"
+echo
+echo "=== Internet a captive portal ==="
+code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 8 http://neverssl.com/ || echo 000)
+echo "HTTP kód: $code"
+case "$code" in
+  200) echo "Internet funguje, captive portal nie je." ;;
+  3*) echo "Presmerovanie, pravdepodobne captive portal. Otváram w3m."
+      w3m http://neverssl.com/ ;;
+  *) echo "Internet nefunguje. Skús ethernet alebo USB tethering z telefónu." ;;
+esac
+echo
+echo "=== Tailscale a WireGuard ==="
+tailscale status 2>/dev/null | head -5 || echo "Tailscale je vypnutý, zapneš ho v menu Nastavenia."
+wg show 2>/dev/null || echo "WireGuard rozhranie nie je aktívne."

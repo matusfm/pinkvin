@@ -11,7 +11,6 @@ https://github.com/matusfm/pinkvin
   text-mode, lightweight, i686, terminal
 - Social preview: assets/logo-a.png
 
-This repository contains documentation, logos and the prototype
-screenshot only. Scripts, configuration and VM units stay in the local
-prototype repository until the i686 image and first-boot wizard settle,
-so nothing half-finished or machine-specific is published.
+Since 0.4 (2026-12-27) this repository also contains the sources:
+iso/, scripts/, config/, packages.txt and pink-stuff/ with pinK.chat,
+K.al, fmK.o, podK.ast and muziK.a. Internal notes stay local.

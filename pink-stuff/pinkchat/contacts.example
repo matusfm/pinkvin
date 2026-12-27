@@ -1,0 +1,3 @@
+# Kontakty sa pridávajú príkazom, Jami ID má 40 hex znakov:
+# pinkchat --add-contact Otec --jami-id 0123456789abcdef0123456789abcdef01234567
+# Druhá strana potrebuje buď Jami appku, alebo takisto pinK.chat.

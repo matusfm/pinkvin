@@ -1,0 +1,140 @@
+{
+  "items": [
+    {
+      "category": "K. appky",
+      "command": "fmko",
+      "desc": "Internetové rádio, slovenské stanice v texte. Prvotná verzia 0.1.0, súčasť pinK.vin 0.4.",
+      "id": "fmk-o",
+      "name": "fmK.o",
+      "optional": false,
+      "packages": []
+    },
+    {
+      "category": "K. appky",
+      "command": "podkast",
+      "desc": "Podcasty z RSS, prehrávanie a offline sťahovanie. Prvotná verzia 0.1.0, súčasť pinK.vin 0.4.",
+      "id": "podk-ast",
+      "name": "podK.ast",
+      "optional": false,
+      "packages": []
+    },
+    {
+      "category": "K. appky",
+      "command": "kal",
+      "desc": "Kalendár, iCal a CalDAV agenda v texte. Verzia 0.5.0, súčasť pinK.vin 0.4.",
+      "id": "k-al",
+      "name": "K.al",
+      "optional": false,
+      "packages": []
+    },
+    {
+      "category": "K. appky",
+      "command": "",
+      "desc": "Dom a senzory cez Home Assistant a MQTT, potvrdenie pri zámkoch.",
+      "id": "domcek",
+      "name": "domceK.",
+      "optional": true,
+      "packages": [
+        "mosquitto-clients"
+      ]
+    },
+    {
+      "category": "K. appky",
+      "command": "muzika",
+      "desc": "YouTube Music bez konta a reklám cez yt-dlp a mpv. Prvotná verzia 0.1.0, súčasť pinK.vin 0.4.",
+      "id": "muzika",
+      "name": "muziK.a",
+      "optional": false,
+      "packages": []
+    },
+    {
+      "category": "K. appky",
+      "command": "pinkchat",
+      "desc": "Multitool komunikátor: PNKX, Jami, Signal, WhatsApp, Matrix, XMPP, Mastodon, Bluesky, SimpleX, Delta Chat a Briar podľa nastavených kont. PNKX registrácia je otvorená v CLI, chat zatiaľ bez koncového šifrovania. Prvotná verzia 0.1.0, súčasť pinK.vin 0.4.",
+      "id": "pinkchat",
+      "name": "pinK.chat",
+      "optional": false,
+      "packages": []
+    },
+    {
+      "category": "Chat",
+      "command": "gomuks",
+      "desc": "Matrix klient, od 512 MB RAM.",
+      "id": "gomuks",
+      "name": "Matrix gomuks",
+      "optional": true,
+      "packages": [
+        "gomuks"
+      ]
+    },
+    {
+      "category": "Hudba",
+      "command": "yt-dlp",
+      "desc": "Sťahovanie zvuku a titulkov.",
+      "id": "yt-dlp",
+      "name": "yt-dlp",
+      "optional": true,
+      "packages": [
+        "yt-dlp",
+        "ffmpeg"
+      ]
+    },
+    {
+      "category": "Súbory",
+      "command": "transmission-cli",
+      "desc": "Torrent klient v texte.",
+      "id": "transmission",
+      "name": "torrent transmission",
+      "optional": true,
+      "packages": [
+        "transmission-cli"
+      ]
+    },
+    {
+      "category": "Sieť",
+      "command": "tor",
+      "desc": "Tor sieť.",
+      "id": "tor",
+      "name": "Tor",
+      "optional": true,
+      "packages": [
+        "tor"
+      ]
+    },
+    {
+      "category": "Systém",
+      "command": "bluetoothctl",
+      "desc": "Bluetooth zásobník.",
+      "id": "bluez",
+      "name": "Bluetooth bluez",
+      "optional": true,
+      "packages": [
+        "bluez"
+      ]
+    },
+    {
+      "category": "Sieť",
+      "command": "",
+      "desc": "Objavovanie služieb v LAN.",
+      "id": "avahi",
+      "name": "Avahi mDNS",
+      "optional": true,
+      "packages": [
+        "avahi"
+      ]
+    },
+    {
+      "category": "Bezpečnosť",
+      "command": "pass",
+      "desc": "Správca hesiel.",
+      "id": "pass",
+      "name": "pass",
+      "optional": true,
+      "packages": [
+        "pass"
+      ]
+    }
+  ],
+  "name": "pinK.stuff pre pinK.vin",
+  "note": "Prvotné verzie schválené do pinK.vin 0.4, môžu mať chyby. Feedback akýmkoľvek spôsobom cez kacmar.online alebo PNKX matus@pnkx.kacmar.online."
+}

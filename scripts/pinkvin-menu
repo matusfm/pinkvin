@@ -1,0 +1,118 @@
+#!/bin/bash
+# |°> pinK.vin menu, textový desktop v tmuxe
+# Výber šípkami a Enter, písaním vyhľadávaš, Esc späť.
+
+export FZF_DEFAULT_OPTS="--layout=reverse --border=rounded --prompt='|°> pinK.vin ' --pointer='>' --color=bg:#071A2B,bg+:#12314d,fg:#EEF5F7,fg+:#ffffff,hl:#FF7BAC,hl+:#FF7BAC,prompt:#FF7BAC,pointer:#7FE0B0,border:#FF7BAC,info:#7FE0B0"
+
+pause() { printf '\nStlač Enter pre návrat do menu...'; read -r _; }
+run() { clear; "$@"; pause; }
+
+submenu() {
+  local title="$1"; shift
+  printf '%s\n' "$@" | fzf --prompt="|°> $title " --header="Esc = späť"
+}
+
+while true; do
+  cat=$(printf '%s\n' \
+    "Súbory" "Písanie" "Pošta" "Web" "Hudba" "Chat" "Kalendár" \
+    "Nastavenia" "Inštaluj" "Aktualizuj" "Systém" "Koniec" \
+    | fzf --header="|°> pinK.vin, textový tučniak pre staré počítače")
+  [ -z "$cat" ] && break
+  case "$cat" in
+    Súbory)
+      a=$(submenu Súbory "yazi, správca súborov" "ncdu, miesto na disku" "htop, procesy")
+      case "$a" in
+        yazi*) run yazi ;;
+        ncdu*) run ncdu "$HOME" ;;
+        htop*) run htop ;;
+      esac ;;
+    Písanie)
+      a=$(submenu Písanie "neovim, editor" "nový textový súbor")
+      case "$a" in
+        neovim*) run nvim ;;
+        nový*) run nvim "$HOME/poznamky.txt" ;;
+      esac ;;
+    Pošta)
+      a=$(submenu Pošta "neomutt, pošta" "newsboat, RSS správy")
+      case "$a" in
+        neomutt*) run neomutt ;;
+        newsboat*) run newsboat ;;
+      esac ;;
+    Web)
+      a=$(submenu Web "chawan, hlavný prehliadač" "lynx, poistka" "w3m, textový web" "reader, článok ako text" "YouTube zvuk" "YouTube titulky ako text" "YouTube ASCII video")
+      case "$a" in
+        chawan*) run sh -c 'cha https://kacmar.online/tucniak || chawan https://kacmar.online/tucniak' ;;
+        lynx*) run lynx https://kacmar.online ;;
+        w3m*) run w3m https://kacmar.online ;;
+        reader*) run sh -c 'echo Zadaj URL článku:; read -r u; pinkvin-read "$u"' ;;
+        "YouTube zvuk") run sh -c 'echo Hľadaj na YouTube:; read -r q; pinkvin-youtube zvuk "$q"' ;;
+        "YouTube titulky ako text") run sh -c 'echo Hľadaj na YouTube:; read -r q; pinkvin-youtube titulky "$q"' ;;
+        "YouTube ASCII video") run sh -c 'echo Hľadaj na YouTube:; read -r q; pinkvin-youtube ascii "$q"' ;;
+      esac ;;
+    Hudba)
+      a=$(submenu Hudba "fmK.o, internetové rádio" "podK.ast, podcasty" "muziK.a, YouTube Music bez konta" "cmus, hudobný prehrávač" "rádio, internetové stanice")
+      case "$a" in
+        fmK.o*) run fmko ;;
+        podK.ast*) run podkast ;;
+        muziK.a*) run muzika ;;
+        cmus*) run cmus ;;
+        rádio*) run pinkvin-radio ;;
+      esac ;;
+    Chat)
+      a=$(submenu Chat "pinK.chat, PNKX a ďalšie protokoly" "weechat, IRC chat")
+      case "$a" in
+        pinK.chat*) run pinkchat ;;
+        weechat*) run weechat ;;
+      esac ;;
+    Kalendár)
+      a=$(submenu Kalendár "K.al, kalendár a CalDAV")
+      case "$a" in
+        K.al*) run kal ;;
+      esac ;;
+    Nastavenia)
+      a=$(submenu Nastavenia "prvý sprievodca" "LAN stav a kábel" "LAN DHCP" "LAN statická IP" "prepnúť na LAN" "pripojiť wifi" "sieť, stav a captive portal" "Tailscale zapnúť" "Tailscale vypnúť" "WireGuard stav" "záloha konfigurácie cez age" "TOTP kód" "fastfetch, info o systéme")
+      case "$a" in
+        "prvý sprievodca") run pinkvin-wizard ;;
+        "LAN stav"*) run pinkvin-lan status ;;
+        "LAN DHCP") run pinkvin-lan dhcp ;;
+        "LAN statická IP") run pinkvin-lan static ;;
+        "prepnúť na LAN") run pinkvin-lan lan ;;
+        "pripojiť wifi") run pinkvin-lan wifi ;;
+        sieť*) run pinkvin-net ;;
+        wifi*) run sh -c 'iw dev 2>/dev/null; echo; ip -brief address' ;;
+        "Tailscale zapnúť") run sh -c 'doas rc-service tailscale start; doas tailscale up' ;;
+        "Tailscale vypnúť") run sh -c 'doas tailscale down; doas rc-service tailscale stop' ;;
+        WireGuard*) run sh -c 'wg show; echo; ls /etc/wireguard/ 2>/dev/null' ;;
+        záloha*) run pinkvin-backup ;;
+        TOTP*) run sh -c 'echo Zadaj tajný kľúč TOTP:; read -r k; oathtool --totp -b "$k"' ;;
+        fastfetch*) run fastfetch ;;
+      esac ;;
+    Inštaluj)
+      a=$(submenu Inštaluj "apK.y, katalóg voliteľných appiek" "Matrix gomuks, od 512 MB RAM" "yt-dlp, sťahovanie zvuku a videa" "torrent transmission" "Tor" "Bluetooth bluez" "Avahi mDNS" "pass, správca hesiel")
+      case "$a" in
+        apK.y*) run apky-text menu ;;
+        Matrix*) run sh -c 'doas apk add gomuks' ;;
+        yt-dlp*) run sh -c 'doas apk add yt-dlp ffmpeg' ;;
+        torrent*) run sh -c 'doas apk add transmission-cli' ;;
+        Tor) run sh -c 'doas apk add tor' ;;
+        Bluetooth*) run sh -c 'doas apk add bluez' ;;
+        Avahi*) run sh -c 'doas apk add avahi' ;;
+        pass*) run sh -c 'doas apk add pass' ;;
+      esac ;;
+    Aktualizuj)
+      run pinkvin-update ;;
+    Systém)
+      a=$(submenu System "fastfetch" "voľná pamäť" "disk" "inštalovať na disk, alpha" "vypnúť" "reštartovať")
+      case "$a" in
+        inštalovať*) run pinkvin-install ;;
+        fastfetch*) run fastfetch ;;
+        voľná*) run free -m ;;
+        disk*) run df -h / ;;
+        vypnúť*) doas poweroff ;;
+        reštartovať*) doas reboot ;;
+      esac ;;
+    Koniec) break ;;
+  esac
+done
+clear
+printf '|°> pinK.vin\n'

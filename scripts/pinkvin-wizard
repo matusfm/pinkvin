@@ -1,0 +1,319 @@
+#!/bin/bash
+# |> pinK.vin prvý sprievodca, namiesto hesiel prototypu
+# Textový, navy a krill, slovensky aj anglicky.
+# Bezpečne: žiadne predvolené heslá po sprievodcovi, heslá sa nepíšu
+# do logov ani do stavového súboru, každý krok sa dá preskočiť (s)
+# a sprievodca sa dá spustiť znova z menu Nastavenia, hotové kroky
+# preskočí sám. Stav: ~/.config/pinkvin/wizard.conf
+#
+# Sandbox a testy: PINKVIN_WIZARD_DRYRUN=1 nič nemení v systéme,
+# PINKVIN_WIZARD_STATE a PINKVIN_WIZARD_HOME presmerujú súbory.
+
+set -u
+
+STATE="${PINKVIN_WIZARD_STATE:-$HOME/.config/pinkvin/wizard.conf}"
+WHOME="${PINKVIN_WIZARD_HOME:-$HOME}"
+DRY="${PINKVIN_WIZARD_DRYRUN:-0}"
+LANG_W="${PINKVIN_WIZARD_LANG:-sk}"
+FORCE=0
+
+case "${1:-}" in
+  --reset) rm -f "$STATE"; echo "Stav sprievodcu vymazaný / Wizard state cleared."; exit 0 ;;
+  --force) FORCE=1 ;;
+  --status)
+    if [ -f "$STATE" ]; then cat "$STATE"; else echo "sprievodca ešte nebežal / wizard has not run yet"; fi
+    exit 0 ;;
+  "") ;;
+  *) echo "Použitie: pinkvin-wizard [--force|--reset|--status]"; exit 2 ;;
+esac
+
+# Farby: krill ružová, mint, biela na navy
+KRILL=$'\033[38;5;211m'; MINT=$'\033[38;5;80m'; WHITE=$'\033[38;5;255m'; OFF=$'\033[0m'
+if [ ! -t 1 ]; then KRILL=""; MINT=""; WHITE=""; OFF=""; fi
+
+t() { # t "slovensky" "english"
+  if [ "$LANG_W" = "en" ]; then printf '%s' "$2"; else printf '%s' "$1"; fi
+}
+say() { printf '%s\n' "$*"; }
+head_step() { printf '\n%s|> %s%s\n' "$KRILL" "$*" "$OFF"; }
+
+mkdir -p "$(dirname "$STATE")"
+touch "$STATE"; chmod 600 "$STATE" 2>/dev/null || true
+
+done_step() { grep -q "^step_$1=done$" "$STATE" 2>/dev/null; }
+mark() { # mark krok done|skipped, nikdy sem nepíš heslá
+  grep -v "^step_$1=" "$STATE" > "$STATE.tmp" 2>/dev/null || true
+  printf 'step_%s=%s\n' "$1" "$2" >> "$STATE.tmp"
+  mv "$STATE.tmp" "$STATE"; chmod 600 "$STATE" 2>/dev/null || true
+}
+set_conf() { # set_conf kluc hodnota, bez hesiel
+  grep -v "^$1=" "$STATE" > "$STATE.tmp" 2>/dev/null || true
+  printf '%s=%s\n' "$1" "$2" >> "$STATE.tmp"
+  mv "$STATE.tmp" "$STATE"; chmod 600 "$STATE" 2>/dev/null || true
+}
+
+eof_exit() { # prerušenie alebo koniec vstupu: stav zostáva, návrat z menu
+  printf '\n%s\n' "$(t "Prerušené. Stav je uložený, pokračuj z menu Nastavenia." "Interrupted. State saved, continue from the Settings menu.")"
+  exit 0
+}
+ask() { # ask "otázka" "predvolené" -> odpoveď v REPLY, s = preskočiť
+  local q="$1" def="${2:-}"
+  if [ -n "$def" ]; then printf '%s [%s] ' "$q" "$def"; else printf '%s ' "$q"; fi
+  IFS= read -r REPLY || eof_exit
+  [ -z "$REPLY" ] && REPLY="$def"
+}
+ask_secret() { # heslo bez ozveny, ak je terminál; nikdy do logu
+  printf '%s ' "$1"
+  if [ -t 0 ]; then IFS= read -rs REPLY || eof_exit; printf '\n'
+  else IFS= read -r REPLY || eof_exit; fi
+}
+skipped() { [ "$REPLY" = "s" ] || [ "$REPLY" = "S" ]; }
+
+run_cmd() { # v dryrune len vypíš, čo by sa stalo, bez hesiel
+  if [ "$DRY" = "1" ]; then say "  [dry-run] $*"; else "$@"; fi
+}
+priv() { # privilegovaný príkaz cez doas, v dryrune len výpis
+  if [ "$DRY" = "1" ]; then say "  [dry-run] doas $*"; elif [ "$(id -u)" = "0" ]; then "$@"; else doas "$@"; fi
+}
+
+banner() {
+  printf '%s|> %spin%sK%s.%svin%s\n' "$KRILL" "$WHITE" "$WHITE" "$MINT" "$KRILL" "$OFF"
+  say "$(t "prvý sprievodca, textový tučniak pre staré počítače" "first-boot wizard, the text penguin for old computers")"
+  say "$(t "Každý krok preskočíš písmenom s. Vrátiť sa dá z menu Nastavenia." "Skip any step with s. Come back any time from the Settings menu.")"
+  say "$(t "Heslá sa nikam nezapisujú. Po sprievodcovi žiadne predvolené heslá." "Passwords are never written down. No default passwords after the wizard.")"
+}
+
+step_language() {
+  done_step language && [ "$FORCE" = "0" ] && return
+  head_step "$(t "Jazyk / Language" "Language / Jazyk")"
+  ask "1) Slovenčina  2) English" "1"
+  if skipped; then mark language skipped; return; fi
+  case "$REPLY" in 2|en|EN|English) LANG_W=en ;; *) LANG_W=sk ;; esac
+  set_conf lang "$LANG_W"; mark language done
+  say "$(t "Jazyk: slovenčina" "Language: English")"
+}
+
+step_keyboard() {
+  done_step keyboard && [ "$FORCE" = "0" ] && return
+  head_step "$(t "Klávesnica" "Keyboard")"
+  ask "$(t "Rozloženie, sk alebo us" "Layout, sk or us")" "sk"
+  if skipped; then mark keyboard skipped; return; fi
+  case "$REPLY" in sk|us) kb="$REPLY" ;; *) kb=sk ;; esac
+  set_conf keyboard "$kb"
+  if [ "$DRY" = "1" ]; then say "  [dry-run] loadkeys $kb"
+  elif command -v loadkeys >/dev/null 2>&1; then priv loadkeys "$kb" 2>/dev/null || true; fi
+  mark keyboard done
+  say "$(t "Klávesnica: $kb, diakritika ľščťžýáíéäôňú" "Keyboard: $kb")"
+}
+
+step_timezone() {
+  done_step timezone && [ "$FORCE" = "0" ] && return
+  head_step "$(t "Časové pásmo" "Time zone")"
+  say "$(t "Správny čas je základ, bez neho nefunguje TLS ani TOTP." "Correct time is the foundation, TLS and TOTP fail without it.")"
+  ask "$(t "Pásmo" "Zone")" "Europe/Bratislava"
+  if skipped; then mark timezone skipped; return; fi
+  tz="$REPLY"
+  if [ ! -f "/usr/share/zoneinfo/$tz" ] && [ "$DRY" != "1" ]; then
+    say "$(t "Neznáme pásmo, nechávam Europe/Bratislava." "Unknown zone, keeping Europe/Bratislava.")"
+    tz="Europe/Bratislava"
+  fi
+  set_conf timezone "$tz"
+  priv ln -sf "/usr/share/zoneinfo/$tz" /etc/localtime
+  if [ "$DRY" = "1" ]; then say "  [dry-run] echo $tz > /etc/timezone"
+  else printf '%s\n' "$tz" | priv tee /etc/timezone >/dev/null; fi
+  mark timezone done
+  say "$(t "Časové pásmo: $tz, teraz je $(date '+%H:%M %d.%m.%Y')" "Time zone: $tz, now $(date '+%H:%M %d.%m.%Y')")"
+}
+
+step_network() {
+  done_step network && [ "$FORCE" = "0" ] && return
+  head_step "$(t "Sieť, LAN je primárna" "Network, LAN is primary")"
+  say "$(t "Ethernet musí fungovať vždy, wifi nemusí. Preto kábel prvý." "Ethernet must always work, wifi may not. Cable first.")"
+  if [ "$DRY" != "1" ] && command -v pinkvin-lan >/dev/null 2>&1; then pinkvin-lan status 2>/dev/null | head -8 || true; fi
+  ask "$(t "1) LAN cez DHCP  2) wifi  3) preskočiť sieť" "1) LAN via DHCP  2) wifi  3) skip network")" "1"
+  if skipped; then mark network skipped; return; fi
+  case "$REPLY" in
+    2) run_cmd pinkvin-lan wifi; set_conf network wifi ;;
+    3) mark network skipped; return ;;
+    *) run_cmd pinkvin-lan dhcp; set_conf network lan-dhcp ;;
+  esac
+  # Bez RTC (Pi, riscv) moze byt cas 1970 a TLS padne. Po sieti skoc na NTP cas.
+  if [ "$DRY" != "1" ] && command -v chronyc >/dev/null 2>&1; then
+    # DHCP adresa moze prist az po navrate z pinkvin-lan, pockaj na nu.
+    i=0
+    while [ "$i" -lt 15 ]; do
+      ip -4 route show default 2>/dev/null | grep -q . && break
+      sleep 2; i=$((i+1))
+    done
+    priv chronyc burst 4/4 >/dev/null 2>&1 || true
+    i=0
+    while [ "$i" -lt 15 ] && [ "$(date +%Y)" -lt 2020 ]; do
+      sleep 4
+      priv chronyc makestep >/dev/null 2>&1 || true
+      i=$((i+1))
+    done
+    say "$(t "Čas" "Time"): $(date)"
+  fi
+  mark network done
+}
+
+step_hostname() {
+  done_step hostname && [ "$FORCE" = "0" ] && return
+  head_step "Hostname"
+  ask "Hostname" "pinkvin"
+  if skipped; then mark hostname skipped; return; fi
+  hn=$(printf '%s' "$REPLY" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9-')
+  [ -z "$hn" ] && hn=pinkvin
+  set_conf hostname "$hn"
+  if [ "$DRY" = "1" ]; then say "  [dry-run] hostname $hn, /etc/hostname, /etc/hosts"
+  else
+    printf '%s\n' "$hn" | priv tee /etc/hostname >/dev/null
+    priv hostname "$hn" 2>/dev/null || true
+    grep -q " $hn" /etc/hosts 2>/dev/null || printf '127.0.1.1 %s\n' "$hn" | priv tee -a /etc/hosts >/dev/null
+  fi
+  mark hostname done
+  say "Hostname: $hn"
+}
+
+step_user() {
+  done_step user && [ "$FORCE" = "0" ] && return
+  head_step "$(t "Používateľ a heslo" "User and password")"
+  say "$(t "Žiadne predvolené heslo. Vyber si vlastné, aspoň 8 znakov." "No default password. Pick your own, at least 8 characters.")"
+  ask "$(t "Meno používateľa" "Username")" "pinkvin"
+  if skipped; then mark user skipped; return; fi
+  user=$(printf '%s' "$REPLY" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9_-')
+  [ -z "$user" ] && user=pinkvin
+  while true; do
+    ask_secret "$(t "Heslo pre $user:" "Password for $user:")"; p1="$REPLY"
+    if [ "${#p1}" -lt 8 ]; then say "$(t "Príliš krátke, aspoň 8 znakov." "Too short, at least 8 characters.")"; continue; fi
+    ask_secret "$(t "Heslo znova:" "Password again:")"; p2="$REPLY"
+    [ "$p1" = "$p2" ] && break
+    say "$(t "Heslá sa nezhodujú, znova." "Passwords do not match, again.")"
+  done
+  set_conf user "$user"
+  if [ "$DRY" = "1" ]; then
+    say "  [dry-run] adduser $user, nastaviť heslo, skupina wheel, doas pre wheel"
+  else
+    id "$user" >/dev/null 2>&1 || priv adduser -D -s /bin/bash "$user"
+    printf '%s:%s\n' "$user" "$p1" | priv chpasswd
+    priv addgroup "$user" wheel 2>/dev/null || true
+    # doas persist pre wheel nastavi az koniec sprievodcu nahradenim
+    # nopass pravidla. doas berie posledne vyhovujuce pravidlo, takze
+    # persist vedla nopass by pytal heslo uz uprostred sprievodcu.
+  fi
+  unset p1 p2
+  mark user done
+  say "$(t "Používateľ $user je pripravený, heslo je len tvoje." "User $user is ready, the password is yours only.")"
+}
+
+step_root() {
+  done_step root && [ "$FORCE" = "0" ] && return
+  head_step "Root"
+  say "$(t "Odporúčané: root zamknutý, správa cez doas z tvojho účtu." "Recommended: root locked, administration via doas from your account.")"
+  ask "$(t "1) zamknúť root  2) nastaviť root heslo" "1) lock root  2) set root password")" "1"
+  if skipped; then mark root skipped; return; fi
+  case "$REPLY" in
+    2)
+      while true; do
+        ask_secret "$(t "Root heslo:" "Root password:")"; p1="$REPLY"
+        [ "${#p1}" -ge 8 ] && break
+        say "$(t "Príliš krátke, aspoň 8 znakov." "Too short, at least 8 characters.")"
+      done
+      ask_secret "$(t "Root heslo znova:" "Root password again:")"
+      if [ "$p1" != "$REPLY" ]; then say "$(t "Nezhodujú sa, root nechávam bez zmeny." "Mismatch, root unchanged.")"; unset p1; mark root skipped; return; fi
+      if [ "$DRY" = "1" ]; then say "  [dry-run] nastaviť root heslo"
+      else printf 'root:%s\n' "$p1" | priv chpasswd; fi
+      unset p1; set_conf root password ;;
+    *)
+      if [ "$DRY" = "1" ]; then say "  [dry-run] passwd -l root"
+      else priv passwd -l root >/dev/null 2>&1 || true; fi
+      set_conf root locked ;;
+  esac
+  mark root done
+}
+
+step_sshkey() {
+  done_step sshkey && [ "$FORCE" = "0" ] && return
+  head_step "$(t "SSH kľúč, voliteľné" "SSH key, optional")"
+  ask "$(t "Vlož verejný kľúč, prázdne = preskočiť" "Paste a public key, empty = skip")" ""
+  if skipped || [ -z "$REPLY" ]; then mark sshkey skipped; return; fi
+  case "$REPLY" in
+    ssh-*|ecdsa-*|sk-*)
+      mkdir -p "$WHOME/.ssh"; chmod 700 "$WHOME/.ssh"
+      printf '%s\n' "$REPLY" >> "$WHOME/.ssh/authorized_keys"
+      chmod 600 "$WHOME/.ssh/authorized_keys"
+      set_conf sshkey added; mark sshkey done
+      say "$(t "SSH kľúč pridaný." "SSH key added.")" ;;
+    *) say "$(t "To nevyzerá ako verejný kľúč, preskakujem." "That does not look like a public key, skipping.")"
+       mark sshkey skipped ;;
+  esac
+}
+
+step_tailscale() {
+  done_step tailscale && [ "$FORCE" = "0" ] && return
+  head_step "Tailscale"
+  say "$(t "Predinštalovaný a vypnutý. Zapne sa len keď povieš áno." "Installed and disabled. It starts only if you say yes.")"
+  ask "$(t "Prihlásiť do Tailscale teraz? a/n" "Log in to Tailscale now? y/n")" "n"
+  if skipped; then mark tailscale skipped; return; fi
+  case "$REPLY" in
+    a|A|y|Y|ano|áno|yes)
+      run_cmd sh -c 'doas rc-service tailscale start; doas tailscale up'
+      set_conf tailscale on ;;
+    *) set_conf tailscale off ;;
+  esac
+  mark tailscale done
+}
+
+step_updates() {
+  done_step updates && [ "$FORCE" = "0" ] && return
+  head_step "$(t "Aktualizácie" "Updates")"
+  ask "$(t "Aktualizovať systém teraz? a/n" "Update the system now? y/n")" "a"
+  if skipped; then mark updates skipped; return; fi
+  case "$REPLY" in
+    a|A|y|Y|ano|áno|yes) run_cmd pinkvin-update; set_conf updates done ;;
+    *) set_conf updates later ;;
+  esac
+  mark updates done
+}
+
+step_backup() {
+  done_step backup && [ "$FORCE" = "0" ] && return
+  head_step "$(t "Záloha konfigurácie" "Configuration backup")"
+  ask "$(t "Urobiť prvú zálohu cez age? a/n" "Make the first age backup? y/n")" "a"
+  if skipped; then mark backup skipped; return; fi
+  case "$REPLY" in
+    a|A|y|Y|ano|áno|yes) run_cmd pinkvin-backup; set_conf backup done ;;
+    *) set_conf backup later ;;
+  esac
+  mark backup done
+}
+
+banner
+# Jazyk zo stavu, ak už bol zvolený
+saved_lang=$(grep '^lang=' "$STATE" 2>/dev/null | tail -1 | cut -d= -f2)
+[ -n "$saved_lang" ] && LANG_W="$saved_lang"
+
+step_language
+step_keyboard
+step_timezone
+step_network
+step_hostname
+step_user
+step_root
+step_sshkey
+step_tailscale
+step_updates
+step_backup
+
+# Koniec: doas bez hesla z prveho bootu prec, ak uz pouzivatel heslo ma.
+# Posledne priv volanie este ide bez hesla, dalsie doas uz heslo pyta.
+if [ "$DRY" != "1" ] && grep -qs '^permit nopass pinkvin' /etc/doas.conf 2>/dev/null \
+   && grep -qs '^step_user=done' "$STATE" 2>/dev/null; then
+  priv sed -i 's/^permit nopass pinkvin.*/permit persist :wheel/' /etc/doas.conf 2>/dev/null || true
+  priv rm -f /etc/doas.d/doas.conf 2>/dev/null || true
+fi
+
+set_conf wizard finished
+printf '\n%s|> %s%s\n' "$MINT" "$(t "Hotovo. Žiadne predvolené heslá, systém je tvoj." "Done. No default passwords, the system is yours.")" "$OFF"
+say "$(t "Sprievodcu spustíš znova v menu Nastavenia, prvý sprievodca." "Run the wizard again from Settings, first-boot wizard.")"
+say "$(t "Stav bez hesiel:" "State without passwords:") $STATE"

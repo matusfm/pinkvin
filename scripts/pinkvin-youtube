@@ -1,0 +1,23 @@
+#!/bin/bash
+# |> pinK.vin YouTube bez GUI, zvuk je predvolený režim
+# Použitie: pinkvin-youtube [zvuk|titulky|ascii|caca] hľadaný text alebo URL
+mode="${1:-zvuk}"
+case "$mode" in zvuk|titulky|ascii|caca) shift ;; *) mode=zvuk ;; esac
+query="$*"
+[ -z "$query" ] && { echo "Použitie: pinkvin-youtube [zvuk|titulky|ascii|caca] text alebo URL"; exit 1; }
+case "$query" in
+  http*) target="$query" ;;
+  *) target="ytsearch1:$query" ;;
+esac
+case "$mode" in
+  zvuk)
+    echo "Prehrávam len zvuk, Ctrl+C ukončí."
+    yt-dlp -f 'bestaudio[ext=m4a]/bestaudio' -o - "$target" 2>/dev/null | mpg123 - ;;
+  titulky)
+    yt-dlp --skip-download --write-auto-subs --sub-lang 'sk,cs,en' --convert-subs srt -o '/tmp/pinkvin-titulky.%(ext)s' "$target"
+    less /tmp/pinkvin-titulky.*.srt ;;
+  ascii)
+    mpv --vo=tct --profile=low-latency "$(yt-dlp -g -f 'best[height<=240]' "$target" | head -1)" ;;
+  caca)
+    mpv --vo=caca "$(yt-dlp -g -f 'best[height<=144]' "$target" | head -1)" ;;
+esac

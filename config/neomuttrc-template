@@ -1,0 +1,23 @@
+# |> pinK.vin NeoMutt, šablóna bez cudzieho účtu
+# Vyplň svoje údaje, odkomentuj riadky a reštartuj neomutt.
+# Gmail a Outlook: heslo účtu nestačí, treba app password vytvorené
+# na telefóne alebo hlavnom počítači, OAuth v texte je bolesť.
+# Nikdy sem nedávaj hlavné heslo, ak poskytovateľ ponúka app password.
+#
+# set from = "meno@example.sk"
+# set realname = "Tvoje Meno"
+# set imap_user = "meno@example.sk"
+# set imap_pass = "app-password"
+# set folder = "imaps://imap.example.sk/"
+# set spoolfile = "+INBOX"
+# set postponed = "+Drafts"
+# set trash = "+Trash"
+# set smtp_url = "smtps://meno@example.sk@smtp.example.sk/"
+# set smtp_pass = "app-password"
+# set ssl_force_tls = yes
+# set sort = reverse-date-received
+set editor = "nvim"
+set charset = "utf-8"
+set send_charset = "utf-8"
+set pager_index_lines = 10
+set markers = no

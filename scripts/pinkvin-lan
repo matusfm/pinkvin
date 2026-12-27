@@ -1,0 +1,59 @@
+#!/bin/bash
+# |> pinK.vin LAN ako primárna sieť, wifi az druhá možnosť
+# Staré počítače: ethernet musí fungovat vždy, wifi nemusí.
+
+lan_ifaces() { ip -o link show | awk -F': ' '$2 ~ /^(eth|en)/ {print $2}'; }
+wifi_ifaces() { iw dev 2>/dev/null | awk '$1=="Interface"{print $2}'; }
+
+status() {
+  echo "=== LAN, primárna sieť ==="
+  for i in $(lan_ifaces); do
+    carrier=$(cat "/sys/class/net/$i/carrier" 2>/dev/null || echo "?")
+    [ "$carrier" = "1" ] && kabel="kábel pripojený" || kabel="kábel odpojený"
+    echo "$i: $kabel"
+    ip -brief address show "$i"
+    ethtool "$i" 2>/dev/null | grep -E 'Speed|Duplex|Link detected' || true
+  done
+  echo
+  echo "=== Wifi, druhá možnosť ==="
+  w=$(wifi_ifaces)
+  if [ -n "$w" ]; then
+    for i in $w; do ip -brief address show "$i"; iw dev "$i" link 2>/dev/null | head -3; done
+  else
+    echo "žiadna wifi karta, LAN je cesta von"
+  fi
+  echo
+  ip route
+}
+
+case "${1:-status}" in
+  status) status ;;
+  dhcp)
+    for i in $(lan_ifaces); do echo "DHCP na $i..."; doas dhcpcd -n "$i" || doas udhcpc -i "$i"; done
+    status ;;
+  static)
+    read -rp "Rozhranie, napr. eth0: " i
+    read -rp "IP adresa s prefixom, napr. 192.168.1.50/24: " ipaddr
+    read -rp "Brána, napr. 192.168.1.1: " gw
+    doas ip address flush dev "$i"
+    doas ip address add "$ipaddr" dev "$i"
+    doas ip link set "$i" up
+    doas ip route add default via "$gw"
+    status ;;
+  wifi)
+    w=$(wifi_ifaces | head -1)
+    [ -z "$w" ] && { echo "žiadna wifi karta"; exit 1; }
+    doas ip link set "$w" up
+    doas iw dev "$w" scan | grep -E 'SSID|signal' | head -40
+    read -rp "SSID: " ssid
+    read -rsp "Heslo wifi: " pass; echo
+    wpa_passphrase "$ssid" "$pass" | doas tee /etc/wpa_supplicant/wpa_supplicant.conf >/dev/null
+    doas rc-service wpa_supplicant restart || doas wpa_supplicant -B -i "$w" -c /etc/wpa_supplicant/wpa_supplicant.conf
+    doas dhcpcd -n "$w" || true
+    status ;;
+  lan)
+    echo "Prepínam na LAN, wifi vypínam."
+    for i in $(wifi_ifaces); do doas ip link set "$i" down; done
+    "$0" dhcp ;;
+  *) echo "Použitie: pinkvin-lan [status|dhcp|static|wifi|lan]" ;;
+esac

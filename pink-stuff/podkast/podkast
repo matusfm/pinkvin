@@ -1,0 +1,7 @@
+#!/bin/sh
+# |°> podK.ast spúšťač pre pinK.stuff
+DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+if [ -f "$DIR/podkast.py" ]; then
+  exec python3 "$DIR/podkast.py" "$@"
+fi
+exec python3 /usr/share/pinkvin/podkast/podkast.py "$@"

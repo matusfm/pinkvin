@@ -1,0 +1,29 @@
+#!/bin/sh
+# |> pinK.vin prvy boot, alpha
+# Kym sprievodca nie je hotovy a pouzivatel nema heslo, tty1 a ttyS0
+# maju autologin pinkvin bez hesla, aby sprievodca vedel bezat.
+# Po sprievodcovi a nastaveni hesla sa autologin vypne, doas bez hesla
+# sa odstrani a ostane len permit persist :wheel.
+STATE=/home/pinkvin/.config/pinkvin/wizard.conf
+grep -qs '^wizard=finished' "$STATE" || exit 0
+# Ma pinkvin skutocne heslo? Hash v shadow zacina $ alebo je to heslo.
+HASH=$(awk -F: '$1=="pinkvin"{print $2}' /etc/shadow 2>/dev/null)
+case "$HASH" in
+  ''|'!'|'*'|'!!'|'!*') exit 0 ;;
+esac
+# Sprievodca hotovy a heslo nastavene: bezny login, ziadny autologin
+if grep -qs 'login -f pinkvin' /etc/inittab; then
+  sed -i \
+    -e 's|^tty1::respawn:.*login -f pinkvin.*|tty1::respawn:/sbin/getty 38400 tty1|' \
+    -e 's|^ttyS0::respawn:.*login -f pinkvin.*|ttyS0::respawn:/sbin/getty -L 115200 ttyS0 vt100|' \
+    -e 's|^ttyAMA0::respawn:.*login -f pinkvin.*|ttyAMA0::respawn:/sbin/getty -L 115200 ttyAMA0 vt100|' \
+    /etc/inittab
+  kill -HUP 1 2>/dev/null || true
+fi
+# doas bez hesla nahrad wheel s heslom, doas berie posledne pravidlo
+if grep -qs '^permit nopass pinkvin' /etc/doas.conf 2>/dev/null; then
+  sed -i 's/^permit nopass pinkvin.*/permit persist :wheel/' /etc/doas.conf
+  rm -f /etc/doas.d/doas.conf
+  chmod 600 /etc/doas.conf 2>/dev/null || true
+fi
+exit 0

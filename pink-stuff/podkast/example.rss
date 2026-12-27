@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+  <channel>
+    <title>Technológie po slovensky</title>
+    <link>https://example.com/podkast</link>
+    <description>Ukážkový podcast pre podK.ast. Epizódy sú vymyslené a zvukové
+    súbory na example.com neexistujú, slúžia len na ukážku a testy.</description>
+    <language>sk</language>
+    <item>
+      <title>Nový Linux na starom hardvéri</title>
+      <guid isPermaLink="false">podkast-ukazka-001</guid>
+      <pubDate>Sat, 26 Dec 2026 06:00:00 +0100</pubDate>
+      <description>Ako dostať súčasný systém na počítač, ktorý už má svoje roky.</description>
+      <enclosure url="https://example.com/podkast/novy-linux.mp3" type="audio/mpeg" length="46112000"/>
+      <itunes:duration>48:02</itunes:duration>
+    </item>
+    <item>
+      <title>Prehliadače bez balastu</title>
+      <guid isPermaLink="false">podkast-ukazka-002</guid>
+      <pubDate>Fri, 25 Dec 2026 06:00:00 +0100</pubDate>
+      <description>Textový web, čítačkový režim a prečo menej niekedy stačí.</description>
+      <enclosure url="https://example.com/podkast/prehliadace.mp3" type="audio/mpeg" length="34752000"/>
+      <itunes:duration>36:15</itunes:duration>
+    </item>
+    <item>
+      <title>Domáci server za pár eur</title>
+      <guid isPermaLink="false">podkast-ukazka-003</guid>
+      <pubDate>Thu, 24 Dec 2026 06:00:00 +0100</pubDate>
+      <description>Malý server doma, zálohy a monitoring bez veľkých účtov.</description>
+      <enclosure url="https://example.com/podkast/domaci-server.mp3" type="audio/mpeg" length="50592000"/>
+      <itunes:duration>52:40</itunes:duration>
+    </item>
+    <item>
+      <title>Zálohy, ktoré naozaj fungujú</title>
+      <guid isPermaLink="false">podkast-ukazka-004</guid>
+      <pubDate>Wed, 23 Dec 2026 06:00:00 +0100</pubDate>
+      <description>Záloha, ktorú nikto neskúsil obnoviť, je len nádej.</description>
+      <enclosure url="https://example.com/podkast/zalohy.mp3" type="audio/mpeg" length="39424000"/>
+      <itunes:duration>41:08</itunes:duration>
+    </item>
+    <item>
+      <title>Siete pre začiatočníkov</title>
+      <guid isPermaLink="false">podkast-ukazka-005</guid>
+      <pubDate>Tue, 22 Dec 2026 06:00:00 +0100</pubDate>
+      <description>IP adresy, DNS a porty ľudskou rečou.</description>
+      <enclosure url="https://example.com/podkast/siete.mp3" type="audio/mpeg" length="38304000"/>
+      <itunes:duration>39:54</itunes:duration>
+    </item>
+    <item>
+      <title>Klávesnice a ergonómia</title>
+      <guid isPermaLink="false">podkast-ukazka-006</guid>
+      <pubDate>Mon, 21 Dec 2026 06:00:00 +0100</pubDate>
+      <description>Tichá klávesnica, správne sedenie a ruky bez bolesti.</description>
+      <enclosure url="https://example.com/podkast/klavesnice.mp3" type="audio/mpeg" length="42496000"/>
+      <itunes:duration>44:21</itunes:duration>
+    </item>
+    <item>
+      <title>Rozhovor o otvorenom softvéri</title>
+      <guid isPermaLink="false">podkast-ukazka-007</guid>
+      <pubDate>Sun, 20 Dec 2026 06:00:00 +0100</pubDate>
+      <description>Prečo ľudia píšu softvér zadarmo a čo z toho majú.</description>
+      <enclosure url="https://example.com/podkast/rozhovor.mp3" type="audio/mpeg" length="55680000"/>
+      <itunes:duration>58:03</itunes:duration>
+    </item>
+  </channel>
+</rss>

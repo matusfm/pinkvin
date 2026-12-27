@@ -1,0 +1,17 @@
+#!/bin/sh
+# |°> pinK.vin uvítanie
+printf '\033[38;5;255m|\033[38;5;121m°\033[38;5;211m> \033[38;5;211mpin\033[38;5;255m\033[1mK\033[0m\033[38;5;121m.\033[38;5;211mvin\033[0m\n'
+printf 'súčasný internet z príkazového riadku\n'
+printf 'Len text. Žiadne GUI. Ani voliteľné.\n'
+printf 'Menu: šípky a Enter, písaním vyhľadávaš, Esc späť. Príkaz menu ho otvorí znova.\n'
+if [ -f /etc/pinkvin-alpha ]; then
+  printf '\033[38;5;211mALPHA: môže obsahovať chyby. Zálohuj dáta. Testované len vo virtuálkach.\033[0m\n'
+  if grep -qs 'pinkvin.live=1' /proc/cmdline 2>/dev/null; then
+    printf 'Live režim, disk sa nemení. Inštalácia offline: pinkvin-install\n'
+  fi
+fi
+printf 'pinK.chat s PNKX, K.al, fmK.o, podK.ast a muziK.a sú prvotné verzie, môžu mať chyby.\n'
+printf 'Feedback akýmkoľvek spôsobom: kacmar.online, PNKX matus@pnkx.kacmar.online, XMPP matus@xmpp.kacmar.online.\n'
+printf '\n'
+# fastfetch spúšťa profil raz pri každom novom termináli
+printf '\n'

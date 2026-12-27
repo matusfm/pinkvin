@@ -1,0 +1,83 @@
+# |°> pinK.vin profil, námornícka modrá textový režim
+export LANG=sk_SK.UTF-8
+export LC_CTYPE=sk_SK.UTF-8
+export LC_ALL=sk_SK.UTF-8
+export EDITOR=nvim
+export PAGER=less
+export PATH="$HOME/.local/bin:$PATH"
+
+# Navy pozadie konzoly: premapuj ciernu paletu na navy #071A2B
+if [ "$TERM" = "linux" ]; then
+  printf '\033]P0071A2B\033]P1FF7BAC\033]P27FE0B0\033]P3FF7BAC\033]P45B8DB8\033]P5FF7BAC\033]P67FE0B0\033]P7EEF5F7'
+  clear
+fi
+
+# Prompt |°>: biele |, mätové oko °, ružový zobák >.
+# Po chybe príkazu oko červené, ďalší úspech vráti mätovú farbu.
+# PINKVIN_PROMPT=plain dá fallback |>, NO_COLOR vypne farby.
+_pinkvin_prompt() {
+  _pv_status=$?
+  if [ "${PINKVIN_PROMPT:-}" = "plain" ]; then
+    PS1='|> \u@\h:\w\$ '
+  elif [ -n "${NO_COLOR:-}" ]; then
+    PS1='|°> \u@\h:\w\$ '
+  else
+    _pv_eye='38;5;121'
+    [ "$_pv_status" -ne 0 ] && _pv_eye='38;5;196'
+    PS1="\[\033[38;5;255m\]|\[\033[${_pv_eye}m\]°\[\033[38;5;211m\]> \[\033[38;5;255m\]\u@\h\[\033[0m\]:\[\033[38;5;80m\]\w\[\033[0m\]\\\$ "
+  fi
+  export PS1
+  return "$_pv_status"
+}
+# Funkcie sa cez exec neprenášajú, zdedený PROMPT_COMMAND by volal neexistujúce hooky.
+if [ -n "${BASH_VERSION:-}" ]; then
+PROMPT_COMMAND=""
+case ";${PROMPT_COMMAND:-};" in
+  *";_pinkvin_prompt;"*) ;;
+  *) PROMPT_COMMAND="_pinkvin_prompt${PROMPT_COMMAND:+;$PROMPT_COMMAND}" ;;
+esac
+export PROMPT_COMMAND
+_pinkvin_prompt
+fi
+
+# Fastfetch presne raz pri každom novom interaktívnom termináli.
+case "$-" in
+  *i*)
+    if [ -t 0 ] && [ "${PINKVIN_FASTFETCH_SHELL:-}" != "$$" ] && [ -z "${PINKVIN_NO_FASTFETCH:-}" ]; then
+      export PINKVIN_FASTFETCH_SHELL="$$"
+      if [ -n "${TMUX:-}" ] || [ -n "${SSH_CONNECTION:-}" ] || [ -n "${PINKVIN_STARTED:-}" ]; then
+        fastfetch 2>/dev/null || true
+      fi
+    fi
+    ;;
+esac
+
+alias ll='eza -la'
+alias ls='eza'
+alias cat='bat'
+alias menu='pinkvin-menu'
+alias aktualizuj='doas apk update && doas apk upgrade'
+
+[ -n "${BASH_VERSION:-}" ] && eval "$(zoxide init bash 2>/dev/null)"
+
+# Uvitanie a menu po prihlaseni na konzole, len raz
+if [ -z "$TMUX" ] && [ -z "$PINKVIN_STARTED" ] && [ -t 0 ]; then
+  export PINKVIN_STARTED=1
+  # Live ISO alpha: sprievodca az po instalacii, tu len instalator
+  if grep -qs 'pinkvin.live=1' /proc/cmdline 2>/dev/null; then
+    if grep -qs 'pinkvin.install=1' /proc/cmdline 2>/dev/null; then
+      pinkvin-welcome
+      pinkvin-install
+    fi
+  # Prvy sprievodca namiesto hesiel prototypu, len kym nie je hotovy
+  elif ! grep -qs '^wizard=finished' "$HOME/.config/pinkvin/wizard.conf" 2>/dev/null; then
+    printf '|°> Prvý sprievodca ešte nebežal. Spustiť teraz? [A/n] '
+    read -r _pv_wiz
+    case "$_pv_wiz" in n|N) ;; *) pinkvin-wizard ;; esac
+    unset _pv_wiz
+  fi
+  pinkvin-welcome
+  if command -v tmux >/dev/null 2>&1; then
+    tmux new-session -A -s pinkvin 'pinkvin-menu; exec bash -l'
+  fi
+fi

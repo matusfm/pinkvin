@@ -1,0 +1,37 @@
+#!/bin/sh
+# |°> apK.y textový katalóg pre pinK.vin, shell a jq, bez Pythonu.
+# Použitie: apky-text [list|search TEXT|show ID|menu]
+# Len na čítanie a výber. Inštalácia jednej položky až po potvrdení,
+# celá kategória sa nikdy neinštaluje.
+CATALOG="${APKY_CATALOG:-/usr/share/pinkvin/apky-catalog.json}"
+[ -f "$CATALOG" ] || CATALOG="$(dirname "$0")/../config/apky-catalog.json"
+cmd="${1:-list}"
+case "$cmd" in
+  list)
+    jq -r '.items[] | "\(.id)\t\(.name) [\(.category)] \(.desc)"' "$CATALOG" ;;
+  search)
+    jq -r --arg q "$2" '.items[] | select((.name+" "+.desc+" "+.category) | test($q; "i")) | "\(.id)\t\(.name) [\(.category)] \(.desc)"' "$CATALOG" ;;
+  show)
+    jq -r --arg id "$2" '.items[] | select(.id==$id) | "\(.name)\n\(.desc)\nkategória: \(.category)\nbalíčky: \(.packages | join(", "))\npríkaz: \(.command)"' "$CATALOG" ;;
+  menu)
+    # Interaktívny výber cez fzf, detail a potvrdenie jednej položky.
+    choice=$(jq -r '.items[] | "\(.id)\t\(.name) [\(.category)]"' "$CATALOG" \
+      | fzf --prompt='|°> apK.y ' --header='Vyber jednu appku, Esc = späť') || exit 0
+    id=$(printf '%s' "$choice" | cut -f1)
+    "$0" show "$id"
+    pkgs=$(jq -r --arg id "$id" '.items[] | select(.id==$id) | .packages | join(" ")' "$CATALOG")
+    avail=$(jq -r --arg id "$id" '.items[] | select(.id==$id) | .available // true' "$CATALOG")
+    if [ "$avail" = "false" ]; then
+      printf 'Táto položka zatiaľ nie je dostupná.\n'; exit 0
+    fi
+    if [ -z "$pkgs" ]; then
+      printf 'Už je súčasťou základu, netreba inštalovať.\n'; exit 0
+    fi
+    printf 'Nainštalovať len túto položku (%s)? [a/N] ' "$pkgs"
+    read -r ans
+    case "$ans" in
+      a|A) doas apk add $pkgs ;;
+      *) printf 'Nič sa nenainštalovalo.\n' ;;
+    esac ;;
+  *) printf 'Použitie: apky-text [list|search TEXT|show ID|menu]\n'; exit 2 ;;
+esac

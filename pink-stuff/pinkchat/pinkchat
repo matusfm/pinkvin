@@ -1,0 +1,7 @@
+#!/bin/sh
+# |°> pinK.chat spúšťač pre pinK.stuff
+DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+if [ -f "$DIR/pinkchat.py" ]; then
+  exec python3 "$DIR/pinkchat.py" "$@"
+fi
+exec python3 /usr/share/pinkvin/pinkchat/pinkchat.py "$@"

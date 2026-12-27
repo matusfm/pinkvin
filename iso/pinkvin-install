@@ -1,0 +1,185 @@
+#!/bin/bash
+# |> pinK.vin offline instalator, alpha
+# Instaluje z live ISO na disk bez siete: squashfs z ISO sa skopiruje
+# na ext4, bootloader GRUB pre BIOS aj UEFI. Cielovy disk sa cely zmaze.
+set -u
+
+KRILL=$'\033[38;5;211m'; MINT=$'\033[38;5;80m'; OFF=$'\033[0m'
+[ -t 1 ] || { KRILL=""; MINT=""; OFF=""; }
+
+say() { printf '%s\n' "$*"; }
+die() { say "CHYBA: $*"; exit 1; }
+
+[ "$(id -u)" = "0" ] || exec doas "$0" "$@"
+
+printf '%s|> pinK.vin instalator 0.4%s\n' "$KRILL" "$OFF"
+say "ALPHA: moze obsahovat chyby. Zalohuj data. Testovane len vo virtualkach."
+say "ALPHA: may contain bugs. Back up your data. Tested in VMs only."
+say "Instalacia je offline, siet netreba. LAN je primarna, wifi druha."
+say "Ziadne predvolene hesla: pri prvom boote ta privita prvy sprievodca."
+say ""
+
+SRC_SQUASH=""
+for cand in /media/cdrom/pinkvin/rootfs.squashfs /run/pinkvin/rootfs.squashfs; do
+  [ -f "$cand" ] && SRC_SQUASH="$cand" && break
+done
+[ -n "$SRC_SQUASH" ] || die "nenasiel som rootfs.squashfs na ISO, spusti instalator z live ISO"
+
+LIVE_DEV=$(cat /run/pinkvin/live-device 2>/dev/null || true)
+say "Live ISO zariadenie: ${LIVE_DEV:-neznáme}, to sa neponuka ako ciel."
+say ""
+say "Disky:"
+lsblk -d -o NAME,SIZE,MODEL,TYPE 2>/dev/null | grep -v '^loop' || ls -l /dev/sd* /dev/vd* /dev/nvme* 2>/dev/null
+say ""
+printf 'Cielovy disk, napriklad sda, vda alebo nvme0n1: '
+read -r DISK_NAME || exit 1
+DISK_NAME=${DISK_NAME#/dev/}
+DISK="/dev/$DISK_NAME"
+[ -b "$DISK" ] || die "$DISK nie je blokove zariadenie"
+case "$LIVE_DEV" in
+  "$DISK"|"$DISK"p*|"$DISK"[0-9]*) die "$DISK je live ISO zariadenie, vyber iny disk" ;;
+esac
+case "$DISK_NAME" in
+  sr*|loop*) die "$DISK nie je vhodny ciel" ;;
+esac
+
+SIZE_BYTES=$(blockdev --getsize64 "$DISK" 2>/dev/null || echo 0)
+if [ "$SIZE_BYTES" -gt 0 ] && [ "$SIZE_BYTES" -lt 3000000000 ]; then
+  die "disk je mensi nez 3 GB, pinK.vin alpha potrebuje aspon 3 GB, odporucane 4 GB"
+fi
+
+say ""
+say "POZOR: cely disk $DISK sa zmaze, vsetky data na nom zmiznu."
+printf 'Ak si si isty, napis ZMAZAT: '
+read -r CONFIRM || exit 1
+[ "$CONFIRM" = "ZMAZAT" ] || die "zrusene, nic sa nezmenilo"
+
+# Nazvy particii podla typu disku
+case "$DISK_NAME" in
+  nvme*|mmcblk*) P1="${DISK}p1"; P2="${DISK}p2"; P3="${DISK}p3" ;;
+  *) P1="${DISK}1"; P2="${DISK}2"; P3="${DISK}3" ;;
+esac
+
+say "Rozdelujem $DISK: BIOS grub, ESP 512 MB, root ext4 zvysok..."
+sfdisk --wipe always "$DISK" <<EOF || die "sfdisk zlyhal"
+label: gpt
+unit: sectors
+start=2048, size=4096, type=21686148-6449-6E6F-744E-656564454649, name="bios_grub"
+size=1048576, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B, name="ESP"
+type=0FC63DAF-8483-4772-8E79-3D69D8477DE4, name="pinkvin-root"
+EOF
+sleep 1; mdev -s 2>/dev/null || true
+for p in "$P2" "$P3"; do
+  i=0; while [ ! -b "$p" ] && [ "$i" -lt 20 ]; do sleep 0.5; i=$((i+1)); mdev -s 2>/dev/null || true; done
+  [ -b "$p" ] || die "particia $p sa neobjavila"
+done
+
+say "Formatujem ESP a root..."
+mkfs.vfat -F 32 -n PINKVIN-EFI "$P2" >/dev/null || die "mkfs.vfat zlyhal"
+mkfs.ext4 -q -L pinkvin-root "$P3" || die "mkfs.ext4 zlyhal"
+
+SRC=/run/pinkvin-source
+TGT=/run/pinkvin-target
+mkdir -p "$SRC" "$TGT"
+# Moduly nemusia byt nahrate v live systeme, hlavne vfat pre ESP
+for m in loop squashfs ext4 vfat fat nls_cp437 nls_ascii; do
+  modprobe "$m" 2>/dev/null || true
+done
+mount -t squashfs -o ro "$SRC_SQUASH" "$SRC" || die "mount squashfs zlyhal"
+mount "$P3" "$TGT" || die "mount root zlyhal"
+mkdir -p "$TGT/boot/efi"
+mount "$P2" "$TGT/boot/efi" || die "mount ESP zlyhal"
+
+cleanup() {
+  sync
+  umount "$TGT/boot/efi" 2>/dev/null || true
+  umount "$TGT" 2>/dev/null || true
+  umount "$SRC" 2>/dev/null || true
+}
+trap cleanup EXIT
+
+say "Kopirujem system offline z ISO, chvilu to potrva..."
+rsync -aHAX --numeric-ids \
+  --exclude=/proc/* --exclude=/sys/* --exclude=/dev/* --exclude=/run/* \
+  --exclude=/media/cdrom --exclude=/tmp/* \
+  "$SRC"/ "$TGT"/ || die "rsync zlyhal"
+mkdir -p "$TGT/proc" "$TGT/sys" "$TGT/dev" "$TGT/run" "$TGT/tmp" "$TGT/media/cdrom"
+chmod 1777 "$TGT/tmp"
+
+# Ziadne kluce ani stav z live prostredia
+rm -f "$TGT"/etc/ssh/ssh_host_*_key "$TGT"/etc/ssh/ssh_host_*_key.pub
+rm -f "$TGT/home/pinkvin/.config/pinkvin/wizard.conf"
+rm -rf "$TGT/home/pinkvin/.cache" "$TGT/root/.cache"
+
+cat > "$TGT/etc/fstab" <<'EOF'
+LABEL=pinkvin-root / ext4 defaults,noatime 0 1
+LABEL=PINKVIN-EFI /boot/efi vfat defaults 0 2
+EOF
+
+ARCH=$(uname -m)
+case "$ARCH" in
+  aarch64) SERIAL=ttyAMA0; EFI_TARGETS="arm64-efi" ;;
+  riscv64) SERIAL=ttyS0; EFI_TARGETS="riscv64-efi" ;;
+  *) SERIAL=ttyS0; EFI_TARGETS="x86_64-efi i386-efi" ;;
+esac
+mkdir -p "$TGT/boot/grub"
+cat > "$TGT/boot/grub/grub.cfg" <<EOF
+set timeout=5
+set default=0
+menuentry "pinK.vin 0.4, moze obsahovat chyby" {
+  linux /boot/vmlinuz-lts root=LABEL=pinkvin-root rootfstype=ext4 console=tty0 console=$SERIAL,115200 loglevel=3
+  initrd /boot/initramfs-lts
+}
+menuentry "pinK.vin 0.4, zachranny rezim" {
+  linux /boot/vmlinuz-lts root=LABEL=pinkvin-root rootfstype=ext4 console=tty0 console=$SERIAL,115200 single
+  initrd /boot/initramfs-lts
+}
+EOF
+
+EFI_OK=""
+case "$ARCH" in
+  x86_64|i686|i386)
+    say "Instalujem GRUB pre BIOS aj UEFI..."
+    grub-install --target=i386-pc --boot-directory="$TGT/boot" --recheck "$DISK" \
+      || die "grub-install BIOS zlyhal"
+    # EFI podla architektury: x86_64 ISO ma x86_64-efi, i686 ISO ma i386-efi.
+    # Stare PC bootuju cez BIOS, EFI je bonus, zlyhanie EFI instalaciu nezrusi.
+    for efi_target in $EFI_TARGETS; do
+      if [ -d "/usr/lib/grub/$efi_target" ]; then
+        if grub-install --target="$efi_target" --efi-directory="$TGT/boot/efi" \
+            --boot-directory="$TGT/boot" --removable --no-nvram; then
+          EFI_OK="$efi_target"
+          break
+        fi
+        say "POZOR: grub-install $efi_target zlyhal, BIOS boot ostava."
+      fi
+    done
+    [ -n "$EFI_OK" ] && say "GRUB EFI nainstalovany: $EFI_OK" || say "GRUB EFI preskoceny, BIOS boot je pripraveny."
+    ;;
+  *)
+    say "Instalujem GRUB pre UEFI ($ARCH)..."
+    for efi_target in $EFI_TARGETS; do
+      if [ -d "/usr/lib/grub/$efi_target" ]; then
+        grub-install --target="$efi_target" --efi-directory="$TGT/boot/efi" \
+            --boot-directory="$TGT/boot" --removable --no-nvram \
+          || die "grub-install $efi_target zlyhal"
+        EFI_OK="$efi_target"
+      fi
+    done
+    [ -n "$EFI_OK" ] || die "GRUB EFI ciel pre $ARCH sa nenasiel"
+    say "GRUB EFI nainstalovany: $EFI_OK"
+    ;;
+esac
+
+sync
+trap - EXIT
+cleanup
+
+say ""
+printf '%s|> Hotovo. pinK.vin 0.4 je na %s.%s\n' "$MINT" "$DISK" "$OFF"
+say "Vyber ISO alebo USB, restartuj. Pri prvom boote bezi prvy sprievodca:"
+say "jazyk, klavesnica, cas, LAN, pouzivatel a tvoje heslo. Ziadne predvolene hesla."
+say "ALPHA: zalohuj data, chyby hlas na kacmar.online/pinkvin"
+printf 'Restartovat teraz? [a/n] '
+read -r R || R=n
+case "$R" in a|A|y|Y) reboot ;; *) say "OK, restartuj sam prikazom reboot." ;; esac

@@ -1,0 +1,7 @@
+#!/bin/sh
+# |°> muziK.a spúšťač pre pinK.stuff
+DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+if [ -f "$DIR/muzika.py" ]; then
+  exec python3 "$DIR/muzika.py" "$@"
+fi
+exec python3 /usr/share/pinkvin/muzika/muzika.py "$@"

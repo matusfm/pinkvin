@@ -1,0 +1,20 @@
+#!/bin/sh
+# |> pinK.vin reader, článok ako čistý text
+# Použitie: pinkvin-read URL
+# Poznámka: cha -d číta stdin, bez </dev/null čaká na EOF a visí.
+url="${1:-}"
+[ -z "$url" ] && { echo "Použitie: pinkvin-read URL"; exit 1; }
+tmp="$(mktemp /tmp/pinkvin-read.XXXXXX)"
+trap 'rm -f "$tmp"' EXIT INT TERM
+if command -v cha >/dev/null 2>&1 && timeout 20 cha -d "$url" </dev/null >"$tmp" 2>/dev/null && [ -s "$tmp" ]; then
+  less "$tmp"
+elif command -v lynx >/dev/null 2>&1 && timeout 20 lynx -dump -nolist "$url" </dev/null >"$tmp" 2>/dev/null && [ -s "$tmp" ]; then
+  echo "Chawan zlyhal alebo vypršal čas, použil sa Lynx." >&2
+  less "$tmp"
+elif command -v w3m >/dev/null 2>&1 && timeout 20 w3m -dump "$url" </dev/null >"$tmp" 2>/dev/null && [ -s "$tmp" ]; then
+  echo "Chawan aj Lynx zlyhali, použil sa w3m." >&2
+  less "$tmp"
+else
+  echo "Nepodarilo sa načítať: $url" >&2
+  exit 1
+fi

@@ -1,0 +1,7 @@
+#!/bin/sh
+# |°> PNKX klient pre pinK.vin
+DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+if [ -f "$DIR/pnkx.py" ]; then
+  exec python3 "$DIR/pnkx.py" "$@"
+fi
+exec python3 /usr/share/pinkvin/pinkchat/pnkx/pnkx.py "$@"

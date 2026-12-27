@@ -1,0 +1,11 @@
+#!/bin/sh
+# |> pinK.vin aktualizácia jedným príkazom, so zálohou konfigurácie
+set -eu
+echo "Kontrolujem miesto na disku..."
+df -h /
+echo "Zálohujem konfiguráciu, preskočiť sa dá Ctrl+C len zálohu, nie aktualizaciu."
+pinkvin-backup "$HOME/pinkvin-záloha-pred-aktualizaciou.tar.age" || echo "Záloha preskočená."
+echo "Aktualizujem cez Alpine apk..."
+doas apk update
+doas apk upgrade
+echo "Hotovo. CA certifikáty a bezpečnostné záplaty sú aktuálne."

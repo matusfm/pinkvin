@@ -1,0 +1,5 @@
+# |> pinK.vin predvolené podcastové RSS, formát Názov | RSS URL
+# Krátky štartovací zoznam s verejnými feedmi overenými 22. 12. 2026.
+# Ďalšie relácie pridaj z katalógov skpodcasty.sk, Podmaz a AUDIO STVR.
+Nočná pyramída, hosť (STVR) | http://api.stvr.sk/xml/applepodcast_archive.xml?series=11436
+Dobré ráno (SME) | https://anchor.fm/s/8a651488/podcast/rss

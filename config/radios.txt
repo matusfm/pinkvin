@@ -1,0 +1,21 @@
+# |> pinK.vin predvolené rádiá, formát Názov | URL streamu
+# Overené cez Radio Browser kontrolu aktualizovanú 21. 12. 2026.
+# Predvolene 128 kbps MP3, streamy sa môžu meniť, menu ich vie obnoviť.
+Rádio Slovensko | https://icecast.stv.livebox.sk/slovensko_128.mp3
+Rádio_FM | https://icecast.stv.livebox.sk/fm_128.mp3
+Rádio Devín | https://icecast.stv.livebox.sk/devin_128.mp3
+Rádio Litera | https://icecast.stv.livebox.sk/litera_128.mp3
+Rádio Regina Východ | http://icecast.stv.livebox.sk/regina-ke_128.mp3
+Rádio Regina Stred | http://icecast.stv.livebox.sk/regina-bb_128.mp3
+Rádio Regina Západ | http://icecast.stv.livebox.sk/regina-ba_128.mp3
+Rádio Patria | https://icecast.stv.livebox.sk/patria_128.mp3
+Rádio Junior | http://live.slovakradio.sk:8000/Junior_128.mp3
+Radio Slovakia International | http://icecast.stv.livebox.sk/rsi_128.mp3
+Rádio Expres | https://stream.bauermedia.sk/128.mp3
+Europa 2 | https://stream.bauermedia.sk/europa2.mp3
+Fun rádio | http://stream.funradio.sk:8000/fun128.mp3
+Rádio Vlna | http://stream.radiovlna.sk/vlna-hi.mp3
+Rádio Melody | https://stream.bauermedia.sk/melody-hi.mp3
+Rock Radio | https://stream.bauermedia.sk/rock-hi.mp3
+Rádio Lumen | http://audio.lumen.sk:8000/live128.mp3
+Rádio Košice | http://stream.ecce.sk:8000/radiokosice-128.mp3

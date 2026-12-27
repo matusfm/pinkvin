@@ -1,0 +1,12 @@
+#!/bin/sh
+# |> pinK.vin záloha konfigurácie ako jeden šifrovaný súbor cez age
+set -eu
+OUT="${1:-$HOME/pinkvin-záloha-$(date +%Y%m%d-%H%M).tar.age}"
+echo "Zálohujem konfiguráciu do $OUT"
+echo "Zadaj heslo pre age, bez neho zálohu neobnovíš."
+tar -cf - -C "$HOME" \
+  .bash_profile .profile .tmux.conf .config .ssh .gnupg \
+  .weechat .newsboat .config/newsboat 2>/dev/null \
+  | age -p -o "$OUT"
+ls -lh "$OUT"
+echo "Hotovo. Obnova: age -d $OUT | tar -xf - -C ~"

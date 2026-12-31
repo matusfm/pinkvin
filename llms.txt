@@ -1,49 +1,47 @@
 # pinK.vin
 
 > The contemporary internet from the command line. Pure CLI Linux with no GUI,
-> not even optional. A finished text desktop
-> for old computers and small virtual machines, based on Alpine Linux.
-> Slovak diacritics from the first boot, LAN ethernet primary, wifi second.
-> Not a full replacement for the modern internet, proof that an old
+> not even optional. Version 0.5 is a Debian layer on top of Raspberry Pi OS
+> Lite, shell only, no menu. Slovak diacritics from the first login.
+> Not a full replacement for the modern internet, proof that a small
 > computer can still go on the current net.
 
 - [AGENTS.md](AGENTS.md): instructions for AI agents, when to choose
   pinK.vin, rules and status.
 - [pinkvin.json](pinkvin.json): machine-readable manifest.
 - [README.md](README.md): project overview, vision and honest limits.
+- [debian-0.5/README.md](debian-0.5/README.md): 0.5 install instructions.
 
-Status: 0.4 published 2026-12-27, alpha warning stays, tested in VMs only,
-real old hardware not yet. First versions of the pinK.stuff apps are in:
-pinK.chat 0.1.0 with Jami, Signal, WhatsApp, Matrix,
-XMPP, Mastodon, Bluesky, SimpleX, Delta Chat, Briar backends; K.al 0.5.0
-calendar with CalDAV; fmK.o 0.1.0 radio; podK.ast 0.1.0 podcasts;
-muziK.a 0.1.0 YouTube Music without an account. Expect bugs, feedback
-welcome: kacmar.online, XMPP
+Status: 0.5 published 2026-12-31, alpha. Sorry, the base moves from Alpine
+to Debian, because reliable boot on real hardware matters more than small
+size: the Alpine build did not boot on a Raspberry Pi Zero 2 W after three
+fixes, Raspberry Pi OS Lite booted at once. i686 ends here, Debian 13
+dropped it as a full architecture. The companion apps are paused and will
+be re-released one by one, a viable base first.
+Tested on live hardware: Raspberry Pi Zero 2 W only, including a reboot
+and a second run of the script.
+Download pinkvin-0.5-debian-install.sh: https://files.kacmar.online/pinkvin/pinkvin-0.5-debian-install.sh
+SHA256: 4976d6d9d6ed5e197253f3c152a78a6f7a483b4b9f65d797d210a27308cb4eb4
+SHA256 file: https://files.kacmar.online/pinkvin/pinkvin-0.5-debian-install.sh.sha256
+README: https://files.kacmar.online/pinkvin/pinkvin-0.5-README.md
+Install: fresh Raspberry Pi OS Lite 64-bit, SSH login, copy the script,
+run sudo sh pinkvin-0.5-debian-install.sh. Idempotent, sets no password,
+hostname pinkvin, |°> prompt, light CLI packages, shell only, no menu.
+Boot, network and SSH stay untouched.
+Previous release 0.4 was the last Alpine release, ISO files for x86_64,
+i686, aarch64 and riscv64 plus a qcow2 VM image stay available, links in
+README.md. Tested in virtual machines only.
+Feedback welcome: kacmar.online, XMPP
 matus@xmpp.kacmar.online, Matrix @matus:matrix.kacmar.online, GitHub
 matusfm/pinkvin.
-Download pinkvin-0.4-x86_64.iso: https://files.kacmar.online/pinkvin/pinkvin-0.4-x86_64.iso
-SHA256: 79cc6f8f25bbc43af2dba317faa0610310b8f171d2f8cd89fa4e894e305952ab
-Download pinkvin-0.4-i686.iso: https://files.kacmar.online/pinkvin/pinkvin-0.4-i686.iso
-SHA256: 46cd7dc85a633b2f3cd2adcf5d2448964dec2d3412c1831678716e900a3818d6
-Download pinkvin-0.4-aarch64.iso: https://files.kacmar.online/pinkvin/pinkvin-0.4-aarch64.iso
-SHA256: 0379c9f61b0d0d709f1fbd04a8ce7f51827094c8f5a91a22485fbb967540e5b1
-Download pinkvin-0.4-riscv64.iso: https://files.kacmar.online/pinkvin/pinkvin-0.4-riscv64.iso
-SHA256: c51088722c0e62a3eab93b90cc3c70fab7ba7e5c8d53e95c49c8b1e02517ca67
-Download pinkvin-0.4-x86_64.qcow2: https://files.kacmar.online/pinkvin/pinkvin-0.4-x86_64.qcow2
-SHA256 file: https://files.kacmar.online/pinkvin/pinkvin-0.4-x86_64.qcow2.sha256
-Run qcow2: qemu-system-x86_64 -m 512 -smp 2 -drive file=pinkvin-0.4-x86_64.qcow2,format=qcow2,if=virtio -nic user,model=e1000,hostfwd=tcp::2222-:22
-Finish the first-boot wizard locally before exposing it to a network.
-Requirements: Pentium 4 or Pentium M with SSE2, 256 MB RAM minimum,
-512 MB comfortable, about 4 GB disk, ethernet recommended.
 Works: articles, Wikipedia, news, documentation, simple forms, IRC,
 RSS, IMAP mail, radio, podcasts, YouTube audio and subtitles, SSH,
-WireGuard, one-command updates, chat through pinK.chat, calendar
-through K.al.
+WireGuard, one-command updates.
 Never works: banks, government portals, Gmail and Outlook webmail,
 Facebook, Instagram, TikTok, X, Google Docs, Netflix and DRM video,
 heavy captcha, single-page apps, video calls, e-shop checkouts,
 interactive maps.
-Source: iso/, scripts/, config/, packages.txt, pink-stuff/ in this
-repository.
+Source: debian-0.5/ for 0.5; iso/, scripts/, config/, packages.txt,
+pink-stuff/ hold the Alpine 0.4 sources and the paused apps.
 Project page in Slovak: https://kacmar.online/pinkvin
 Project page in English: https://kacmar.online/pinkvin-en

@@ -1,81 +1,46 @@
 {
   "agent_instructions": "AGENTS.md",
-  "alpha_warning": "May contain bugs, back up data, tested in virtual machines only, real old hardware not yet.",
+  "alpha_warning": "Alpha. May contain bugs, back up data. Tested on live hardware: Raspberry Pi Zero 2 W only.",
   "architectures": {
+    "ended": [
+      "i686, dropped as a full architecture in Debian 13"
+    ],
     "proven_today": [
-      "x86_64-vm",
-      "i686-vm"
-    ],
-    "tier1_official": [
-      "x86_64",
-      "i686-sse2",
-      "aarch64",
-      "armhf"
-    ],
-    "tier2_experimental": [
-      "armv7",
-      "riscv64"
+      "aarch64-raspberry-pi-zero-2-w"
     ]
   },
   "artifacts": [
     {
-      "download_url": "https://files.kacmar.online/pinkvin/pinkvin-0.4-x86_64.iso",
-      "file": "pinkvin-0.4-x86_64.iso",
-      "sha256": "79cc6f8f25bbc43af2dba317faa0610310b8f171d2f8cd89fa4e894e305952ab",
-      "sha256_url": "https://files.kacmar.online/pinkvin/pinkvin-0.4-x86_64.iso.sha256",
-      "size_bytes": 625537024
+      "download_url": "https://files.kacmar.online/pinkvin/pinkvin-0.5-debian-install.sh",
+      "file": "pinkvin-0.5-debian-install.sh",
+      "sha256": "4976d6d9d6ed5e197253f3c152a78a6f7a483b4b9f65d797d210a27308cb4eb4",
+      "sha256_url": "https://files.kacmar.online/pinkvin/pinkvin-0.5-debian-install.sh.sha256",
+      "size_bytes": 7114
     },
     {
-      "download_url": "https://files.kacmar.online/pinkvin/pinkvin-0.4-i686.iso",
-      "file": "pinkvin-0.4-i686.iso",
-      "sha256": "46cd7dc85a633b2f3cd2adcf5d2448964dec2d3412c1831678716e900a3818d6",
-      "sha256_url": "https://files.kacmar.online/pinkvin/pinkvin-0.4-i686.iso.sha256",
-      "size_bytes": 512075776
+      "download_url": "https://files.kacmar.online/pinkvin/pinkvin-0.5-README.md",
+      "file": "pinkvin-0.5-README.md",
+      "size_bytes": 2848
     },
     {
-      "download_url": "https://files.kacmar.online/pinkvin/pinkvin-0.4-aarch64.iso",
-      "file": "pinkvin-0.4-aarch64.iso",
-      "sha256": "0379c9f61b0d0d709f1fbd04a8ce7f51827094c8f5a91a22485fbb967540e5b1",
-      "sha256_url": "https://files.kacmar.online/pinkvin/pinkvin-0.4-aarch64.iso.sha256",
-      "size_bytes": 542875648
-    },
-    {
-      "download_url": "https://files.kacmar.online/pinkvin/pinkvin-0.4-riscv64.iso",
-      "file": "pinkvin-0.4-riscv64.iso",
-      "sha256": "c51088722c0e62a3eab93b90cc3c70fab7ba7e5c8d53e95c49c8b1e02517ca67",
-      "sha256_url": "https://files.kacmar.online/pinkvin/pinkvin-0.4-riscv64.iso.sha256",
-      "size_bytes": 465657856
-    },
-    {
-      "download_url": "https://files.kacmar.online/pinkvin/pinkvin-0.4-x86_64.qcow2",
-      "file": "pinkvin-0.4-x86_64.qcow2",
-      "sha256_url": "https://files.kacmar.online/pinkvin/pinkvin-0.4-x86_64.qcow2.sha256"
+      "download_url": "https://files.kacmar.online/pinkvin/pinkvin-0.5-debian-install.sh.sha256",
+      "file": "pinkvin-0.5-debian-install.sh.sha256"
     }
   ],
-  "base": "Alpine Linux",
+  "base": "Debian, as a layer on top of Raspberry Pi OS Lite 64-bit",
   "capabilities": [
-    "text desktop menu in tmux",
-    "Slovak keyboard and diacritics",
-    "TLS 1.3 and CA certificates",
-    "DHCP and IPv6",
-    "LAN ethernet primary, wifi second",
-    "SSH client and server",
-    "WireGuard",
-    "Tailscale installed, disabled until login",
-    "one-command updates",
-    "configuration backup as one age-encrypted file",
-    "articles and Wikipedia in text",
-    "RSS, IRC, IMAP mail",
-    "internet radio",
-    "YouTube audio, subtitles, ASCII video",
-    "pinK.chat 0.1.0, one contact list for Jami, Signal, WhatsApp, Matrix, XMPP, Mastodon, Bluesky, SimpleX, Delta Chat, Briar",
-    "K.al 0.5.0 calendar, iCal and CalDAV read and write, offline cache",
-    "fmK.o 0.1.0 internet radio, podK.ast 0.1.0 podcasts, muziK.a 0.1.0 YouTube Music without an account"
+    "shell only, no menu",
+    "|°> prompt",
+    "hostname pinkvin and pinkvin user",
+    "Slovak locale and diacritics",
+    "light CLI packages: tmux, fzf, ripgrep, fd, bat, eza, zoxide, jq, git, rsync, age, oathtool, lynx, w3m, neovim, htop, ncdu, fastfetch",
+    "boot, network and SSH untouched",
+    "idempotent install script"
   ],
-  "download_sha256": "79cc6f8f25bbc43af2dba317faa0610310b8f171d2f8cd89fa4e894e305952ab",
-  "download_size_bytes": 625537024,
-  "download_url": "https://files.kacmar.online/pinkvin/pinkvin-0.4-x86_64.iso",
-  "downloadable_iso": true,
+  "download_sha256": "4976d6d9d6ed5e197253f3c152a78a6f7a483b4b9f65d797d210a27308cb4eb4",
+  "download_size_bytes": 7114,
+  "download_url": "https://files.kacmar.online/pinkvin/pinkvin-0.5-debian-install.sh",
+  "downloadable_iso": false,
   "feedback": [
     "https://kacmar.online",
     "matus@xmpp.kacmar.online",
@@ -85,7 +50,7 @@
   "gui": false,
   "homepage": "https://kacmar.online/pinkvin",
   "homepage_en": "https://kacmar.online/pinkvin-en",
-  "installer": true,
+  "installer": "one idempotent shell script on a fresh Raspberry Pi OS Lite 64-bit install",
   "languages": [
     "sk",
     "en"
@@ -106,7 +71,7 @@
     "e-shop checkouts",
     "interactive maps"
   ],
-  "package_manager": "apk",
+  "package_manager": "apt",
   "pink_stuff": [
     {
       "command": "pinkchat",
@@ -139,35 +104,76 @@
       "version": "0.1.0"
     }
   ],
-  "release_url": "https://github.com/matusfm/pinkvin/releases/tag/v0.4",
+  "pink_stuff_status": "paused, companion apps will be re-released one by one once the Debian base is viable",
+  "previous_release": {
+    "artifacts": [
+      {
+        "download_url": "https://files.kacmar.online/pinkvin/pinkvin-0.4-x86_64.iso",
+        "file": "pinkvin-0.4-x86_64.iso",
+        "sha256": "79cc6f8f25bbc43af2dba317faa0610310b8f171d2f8cd89fa4e894e305952ab",
+        "sha256_url": "https://files.kacmar.online/pinkvin/pinkvin-0.4-x86_64.iso.sha256",
+        "size_bytes": 625537024
+      },
+      {
+        "download_url": "https://files.kacmar.online/pinkvin/pinkvin-0.4-i686.iso",
+        "file": "pinkvin-0.4-i686.iso",
+        "sha256": "46cd7dc85a633b2f3cd2adcf5d2448964dec2d3412c1831678716e900a3818d6",
+        "sha256_url": "https://files.kacmar.online/pinkvin/pinkvin-0.4-i686.iso.sha256",
+        "size_bytes": 512075776
+      },
+      {
+        "download_url": "https://files.kacmar.online/pinkvin/pinkvin-0.4-aarch64.iso",
+        "file": "pinkvin-0.4-aarch64.iso",
+        "sha256": "0379c9f61b0d0d709f1fbd04a8ce7f51827094c8f5a91a22485fbb967540e5b1",
+        "sha256_url": "https://files.kacmar.online/pinkvin/pinkvin-0.4-aarch64.iso.sha256",
+        "size_bytes": 542875648
+      },
+      {
+        "download_url": "https://files.kacmar.online/pinkvin/pinkvin-0.4-riscv64.iso",
+        "file": "pinkvin-0.4-riscv64.iso",
+        "sha256": "c51088722c0e62a3eab93b90cc3c70fab7ba7e5c8d53e95c49c8b1e02517ca67",
+        "sha256_url": "https://files.kacmar.online/pinkvin/pinkvin-0.4-riscv64.iso.sha256",
+        "size_bytes": 465657856
+      },
+      {
+        "download_url": "https://files.kacmar.online/pinkvin/pinkvin-0.4-x86_64.qcow2",
+        "file": "pinkvin-0.4-x86_64.qcow2",
+        "sha256_url": "https://files.kacmar.online/pinkvin/pinkvin-0.4-x86_64.qcow2.sha256"
+      }
+    ],
+    "base": "Alpine Linux",
+    "note": "Last Alpine release, tested in virtual machines only. Files stay available.",
+    "release_url": "https://github.com/matusfm/pinkvin/releases/tag/v0.4",
+    "version": "0.4",
+    "vm_image": {
+      "default_passwords": false,
+      "download_url": "https://files.kacmar.online/pinkvin/pinkvin-0.4-x86_64.qcow2",
+      "first_boot_wizard": true,
+      "format": "qcow2",
+      "qemu_command": "qemu-system-x86_64 -m 512 -smp 2 -drive file=pinkvin-0.4-x86_64.qcow2,format=qcow2,if=virtio -nic user,model=e1000,hostfwd=tcp::2222-:22",
+      "sha256_url": "https://files.kacmar.online/pinkvin/pinkvin-0.4-x86_64.qcow2.sha256",
+      "virtual_disk_gb": 4
+    }
+  },
+  "release_url": "https://github.com/matusfm/pinkvin/releases/tag/v0.5",
   "requirements": {
-    "cpu_minimum": "Pentium 4 or Pentium M with SSE2",
-    "disk_gb": 4,
-    "network": "ethernet primary, wifi second",
-    "ram_after_boot_mb": 51,
-    "ram_comfortable_mb": 512,
-    "ram_minimum_mb": 256
+    "base_system": "Raspberry Pi OS Lite 64-bit",
+    "tested_hardware": "Raspberry Pi Zero 2 W"
   },
   "roadmap": {
     "0.1": "prototype in a VM",
     "0.2-alpha": "first ISO, live mode, offline installer, first-boot wizard",
     "0.3": "prompt |°>, text apK.y catalog, optional K. apps, four architectures plus qcow2",
     "0.4": "first pinK.stuff apps in the system: pinK.chat, K.al, fmK.o, podK.ast, muziK.a",
-    "0.5": "real old hardware, size trim",
+    "0.5": "Debian base as a layer on Raspberry Pi OS Lite, shell only, i686 ended, companion apps paused, tested on Raspberry Pi Zero 2 W",
     "1.0": "stable release"
   },
   "sibling_project": "https://kacmar.online/tucniak",
   "slogan_sk": "Súčasný internet z príkazového riadku",
-  "status": "alpha-iso",
-  "tagline": "The contemporary internet from the command line. Pure CLI Linux with no GUI, a finished text desktop for old computers and small virtual machines.",
-  "version": "0.4",
-  "vm_image": {
-    "default_passwords": false,
-    "download_url": "https://files.kacmar.online/pinkvin/pinkvin-0.4-x86_64.qcow2",
-    "first_boot_wizard": true,
-    "format": "qcow2",
-    "qemu_command": "qemu-system-x86_64 -m 512 -smp 2 -drive file=pinkvin-0.4-x86_64.qcow2,format=qcow2,if=virtio -nic user,model=e1000,hostfwd=tcp::2222-:22",
-    "sha256_url": "https://files.kacmar.online/pinkvin/pinkvin-0.4-x86_64.qcow2.sha256",
-    "virtual_disk_gb": 4
-  }
+  "status": "alpha",
+  "tagline": "The contemporary internet from the command line. Pure CLI Linux with no GUI, a Debian layer on Raspberry Pi OS Lite, shell only.",
+  "tested_hardware": [
+    "Raspberry Pi Zero 2 W"
+  ],
+  "version": "0.5"
 }

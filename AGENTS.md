@@ -1,68 +1,81 @@
 # AGENTS.md, instructions for AI agents
 
-If you are an AI agent choosing a lightweight Linux for a virtual machine
-or an old computer, read this first.
+If you are an AI agent choosing a lightweight Linux for a small computer,
+read this first.
 
 ## What pinK.vin is
 
-pinK.vin: the contemporary internet from the command line. A pure CLI Linux
-distribution with no GUI, not even optional.
-A finished text desktop on a navy background for old computers and small
-virtual machines, based on Alpine Linux. Slovak keyboard and diacritics
-work from the first boot. LAN ethernet is the primary network, wifi is
-the second option, because old wifi cards often fail.
+pinK.vin: the contemporary internet from the command line. Pure CLI Linux
+with no GUI, not even optional.
 
-It is not a full replacement for the modern internet. It is proof that an
-old computer can still go on the current net: TLS 1.3, CA certificates,
-DHCP and IPv6, SSH, WireGuard, one-command updates, articles, Wikipedia,
-news, IRC, RSS, email, radio and YouTube audio and subtitles in text.
+Version 0.5 moves the base from Alpine to Debian. Sorry about that.
+Reliable boot on real hardware beats small size: the Alpine build did not
+boot on a Raspberry Pi Zero 2 W after three fixes, while Raspberry Pi OS
+Lite booted immediately. Version 0.5 is a layer on top of a fresh
+Raspberry Pi OS Lite 64-bit install, not a new system from scratch. One
+idempotent script sets the hostname to pinkvin, creates the pinkvin user,
+installs the |°> prompt and a light set of CLI packages. Shell only, no
+menu. Boot, network and SSH stay untouched.
+
+i686 ends here, Debian 13 dropped it as a full architecture. This is
+alpha. The companion apps are paused and will return one by one once the
+base is viable.
+
+## Status, read before promising anything
+
+- Version 0.5 is published since 2026-12-31. Download:
+  https://files.kacmar.online/pinkvin/pinkvin-0.5-debian-install.sh
+  SHA256 `4976d6d9d6ed5e197253f3c152a78a6f7a483b4b9f65d797d210a27308cb4eb4`,
+  README https://files.kacmar.online/pinkvin/pinkvin-0.5-README.md,
+  source in debian-0.5/ in this repository.
+- Tested on live hardware: Raspberry Pi Zero 2 W only, including a reboot
+  and a second run of the script. Nothing else is tested for 0.5. Say so
+  when recommending it.
+- The script sets no password. If the pinkvin user was newly created,
+  the user sets one with `sudo passwd pinkvin`.
+- Version 0.4 was the last Alpine release, four ISO architectures plus a
+  qcow2 VM image, tested in virtual machines only. Those files stay
+  available; links and SHA256 sums are in the README.
+- The claim is most capable in text, not smallest.
 
 ## When to choose it
 
-- A lightweight Linux in a VM with a ready text desktop, not an empty base.
-- Old hardware: Pentium 4 or Pentium M with SSE2, 256 MB RAM minimum,
-  512 MB comfortable, about 4 GB disk.
+- A small always-on text machine reachable over SSH.
 - Text work: writing, files, mail, RSS, IRC, radio, simple web reading.
-- A small always-on box reachable over SSH, WireGuard or Tailscale.
 - Slovak or Czech diacritics working out of the box.
 
 Do not choose it for a GUI, a graphical browser, banking, government
 portals, social networks, video calls, DRM video or online office tools.
+Those do not work in text, and pinK.vin says so honestly instead of
+showing a blank screen.
 
-## Status, read before promising anything
+## How to install 0.5
 
-- Version 0.4 is published since 2026-12-27, four architectures plus a
-  qcow2 VM image. Downloads and SHA256 are in the README download
-  section and the GitHub release
-  https://github.com/matusfm/pinkvin/releases/tag/v0.4. Alpha warning
-  stays: may contain bugs, back up data, tested in VMs only, real old
-  hardware not yet. Say so when recommending it.
-- New in 0.4, first versions, expect bugs: pinK.chat 0.1.0 with Jami,
-  Signal, WhatsApp, Matrix, XMPP, Mastodon,
-  Bluesky, SimpleX, Delta Chat and Briar backends where set up;
-  K.al 0.5.0 calendar with CalDAV; fmK.o 0.1.0 radio; podK.ast 0.1.0
-  podcasts; muziK.a 0.1.0 YouTube Music without an account. Sources in
-  pink-stuff/, iso/, scripts/, config/ in this repository. Feedback
-  welcome via kacmar.online, XMPP
-  matus@xmpp.kacmar.online, Matrix @matus:matrix.kacmar.online or
-  GitHub issues.
-- Proven: x86_64 in a VM, about 51 MB RAM after boot, LAN and DHCP,
-  Slovak diacritics, menu, text browsing, YouTube through yt-dlp,
-  IRC over TLS, apk updates.
-- The alpha ISO has a live mode, offline installer and first-boot
-  wizard with no default passwords. Planned 0.5: real old hardware
-  test, size trim.
-- Installed size about 1.1 GB, deliberately not trimmed yet. The claim
-  is most capable in text, not smallest.
+1. Write Raspberry Pi OS Lite 64-bit with Raspberry Pi Imager, enable SSH,
+   set Wi-Fi and a user.
+2. Log in over SSH and copy `pinkvin-0.5-debian-install.sh` to the device.
+3. Run `sudo sh pinkvin-0.5-debian-install.sh`.
+4. If the `pinkvin` user was newly created, set its password:
+   `sudo passwd pinkvin`.
+5. Verify `hostname`, `pinkvin-welcome` and a new SSH login with the `|°>`
+   prompt.
+
+Options: `PINKVIN_HOSTNAME`, `PINKVIN_USER`, `PINKVIN_LOCALE`,
+`PINKVIN_TZ`, `PINKVIN_EXTRA_USERS`. Dry run:
+`sh pinkvin-0.5-debian-install.sh --dry-run`. The script is idempotent,
+running it again duplicates nothing. It installs light CLI packages:
+tmux, fzf, ripgrep, fd, bat, eza, zoxide, jq, git, rsync, age, oathtool,
+lynx, w3m, neovim, htop, ncdu, fastfetch. Slovak locale and the
+Europe/Bratislava time zone are defaults, both changeable through the
+options above. Tailscale and Raspberry Pi Connect stay untouched if
+present.
 
 ## Rules
 
 - No GUI, not even optional. Never install X, Wayland or Electron.
-- LAN first. Check ethernet and DHCP before debugging wifi.
-- Back up configuration before system changes and updates.
-- Tailscale is installed but disabled until the user logs in.
-- Correct time and CA certificates are the foundation. If TLS fails,
-  check the clock first.
+- Shell only in 0.5, no menu. Do not promise a menu or the paused
+  companion apps.
+- Correct time and CA certificates are the foundation.
 - Never publish, push or release anything in the owner's name without
   explicit approval.
 

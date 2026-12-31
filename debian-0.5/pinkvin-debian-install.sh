@@ -139,6 +139,71 @@ sudo apt-get update
 sudo apt-get upgrade
 EOF
   chmod 755 /usr/local/bin/pinkvin-welcome /usr/local/bin/pinkvin-update
+
+  # Fastfetch logo a config, inak by cudzí videl predvolené Debian logo.
+  # Logo je pôvodné pinK.vin ANSI logo, v skripte ako base64 kvôli escape znakom.
+  mkdir -p /usr/local/share/pinkvin/fastfetch
+  base64 -d > /usr/local/share/pinkvin/fastfetch/logo.txt <<'PINKVIN_LOGO_B64'
+G1swbSAgG1szODsyOzI1NTsxMjM7MTcybeKWhOKWhBtbMG0gICAgICAgICAgICAgICAgICAgICAg
+ICAbWzBtChtbMG0gG1szODsyOzI1NTsxMjM7MTcybRtbNDg7MjsyNTU7MTIzOzE3Mm3iloDiloDi
+loDiloAbWzBtICAgICAgICAgICAgICAgICAgICAgICAbWzBtChtbMG0gG1szODsyOzI1NTsxMjM7
+MTcybRtbNDg7MjsyNTU7MTIzOzE3Mm3iloDiloDiloDiloAbWzBtICAbWzM4OzI7MTI3OzIyNDsx
+NzZt4paE4paE4paE4paEG1swbSAgICAgICAgICAgICAgICAgG1swbQobWzBtIBtbMzg7MjsyNTU7
+MTIzOzE3Mm0bWzQ4OzI7MjU1OzEyMzsxNzJt4paA4paA4paA4paAG1swbSAgG1szODsyOzEyNzsy
+MjQ7MTc2bRtbNDg7MjsxMjc7MjI0OzE3Nm3iloDiloDiloDiloDiloAbWzBtICAbWzM4OzI7MjU1
+OzEyMzsxNzJtG1s0ODsyOzI1NTsxMjM7MTcybeKWgOKWgBtbMzg7MjsyNTU7MTIzOzE3Mm3iloTi
+loQbWzBtICAgICAgICAgIBtbMG0KG1swbSAbWzM4OzI7MjU1OzEyMzsxNzJtG1s0ODsyOzI1NTsx
+MjM7MTcybeKWgOKWgOKWgOKWgBtbMG0gIBtbMzg7MjsxMjc7MjI0OzE3Nm3iloAbWzM4OzI7MTI3
+OzIyNDsxNzZtG1s0ODsyOzEyNzsyMjQ7MTc2beKWgOKWgOKWgBtbMzg7MjsxMjc7MjI0OzE3Nm3i
+loAbWzBtICAbWzM4OzI7MjU1OzEyMzsxNzJt4paAG1szODsyOzI1NTsxMjM7MTcybRtbNDg7Mjsy
+NTU7MTIzOzE3Mm3iloDiloDiloDiloDiloAbWzM4OzI7MjU1OzEyMzsxNzJt4paEG1swbSAgICAg
+ICAbWzBtChtbMG0gG1szODsyOzI1NTsxMjM7MTcybRtbNDg7MjsyNTU7MTIzOzE3Mm3iloDiloDi
+loDiloAbWzBtICAgICAgICAgICAgG1szODsyOzI1NTsxMjM7MTcybeKWgOKWgBtbMzg7MjsyNTU7
+MTIzOzE3Mm0bWzQ4OzI7MjU1OzEyMzsxNzJt4paA4paA4paA4paAG1szODsyOzI1NTsxMjM7MTcy
+beKWhOKWhBtbMG0gICAbWzBtChtbMG0gG1szODsyOzI1NTsxMjM7MTcybRtbNDg7MjsyNTU7MTIz
+OzE3Mm3iloDiloDiloDiloAbWzBtICAgICAgICAgICAgICAgIBtbMzg7MjsyNTU7MTIzOzE3Mm0b
+WzQ4OzI7MjU1OzEyMzsxNzJt4paA4paA4paA4paA4paAG1szODsyOzI1NTsxMjM7MTcybeKWhBtb
+MG0gG1swbQobWzBtIBtbMzg7MjsyNTU7MTIzOzE3Mm0bWzQ4OzI7MjU1OzEyMzsxNzJt4paA4paA
+4paA4paAG1swbSAgICAgICAgICAgIBtbMzg7MjsyNTU7MTIzOzE3Mm3iloTiloQbWzM4OzI7MjU1
+OzEyMzsxNzJtG1s0ODsyOzI1NTsxMjM7MTcybeKWgOKWgOKWgOKWgOKWgBtbMzg7MjsyNTU7MTIz
+OzE3Mm3iloDiloAbWzBtICAbWzBtChtbMG0gG1szODsyOzI1NTsxMjM7MTcybRtbNDg7MjsyNTU7
+MTIzOzE3Mm3iloDiloDiloDiloAbWzBtICAgICAgICAgG1szODsyOzI1NTsxMjM7MTcybeKWhBtb
+Mzg7MjsyNTU7MTIzOzE3Mm0bWzQ4OzI7MjU1OzEyMzsxNzJt4paA4paA4paA4paA4paAG1szODsy
+OzI1NTsxMjM7MTcybeKWgOKWgBtbMG0gICAgICAbWzBtChtbMG0gG1szODsyOzI1NTsxMjM7MTcy
+bRtbNDg7MjsyNTU7MTIzOzE3Mm3iloDiloDiloDiloAbWzBtICAgICAgICAgG1szODsyOzI1NTsx
+MjM7MTcybRtbNDg7MjsyNTU7MTIzOzE3Mm3iloDiloAbWzM4OzI7MjU1OzEyMzsxNzJt4paA4paA
+G1swbSAgICAgICAgICAbWzBtChtbMG0gG1szODsyOzI1NTsxMjM7MTcybRtbNDg7MjsyNTU7MTIz
+OzE3Mm3iloDiloDiloDiloAbWzBtICAgICAgICAgICAgICAgICAgICAgICAbWzBtChtbMG0gG1sz
+ODsyOzI1NTsxMjM7MTcybRtbNDg7MjsyNTU7MTIzOzE3Mm3iloDiloDiloDiloAbWzBtICAgICAg
+ICAgICAgICAgICAgICAgICAbWzBtChtbMG0gG1szODsyOzI1NTsxMjM7MTcybRtbNDg7MjsyNTU7
+MTIzOzE3Mm3iloDiloDiloDiloAbWzBtICAgICAgICAgICAgICAgICAgICAgICAbWzBtChtbMG0g
+G1szODsyOzI1NTsxMjM7MTcybRtbNDg7MjsyNTU7MTIzOzE3Mm3iloDiloDiloDiloAbWzBtICAg
+ICAgICAgICAgICAgICAgICAgICAbWzBtChtbMG0gG1szODsyOzI1NTsxMjM7MTcybRtbNDg7Mjsy
+NTU7MTIzOzE3Mm3iloDiloDiloDiloAbWzBtICAgICAgICAgICAgICAgICAgICAgICAbWzBtChtb
+MG0gIBtbMzg7MjsyNTU7MTIzOzE3Mm3iloDiloAbWzBtICAgICAgICAgICAgICAgICAgICAgICAg
+G1swbQobWzBtICAgICAgICAgICAgICAgICAgICAgICAgICAgIBtbMG0KG1swbSAgICAgICAgG1sz
+ODsyOzI1NTsxMjM7MTcybXzCsD4bWzBtIBtbMzg7MjsyNTU7MTIzOzE3Mm1waW4bWzM4OzI7MjM4
+OzI0NTsyNDdtSxtbMzg7MjsxMjc7MjI0OzE3Nm0uG1szODsyOzI1NTsxMjM7MTcybXZpbhtbMG0g
+ICAgICAgICAbWzBtChtbMG0gICAgICAbWzM4OzI7MTUwOzE3MDsxODJtc8O6xI1hc27DvRtbMG0g
+G1szODsyOzE1MDsxNzA7MTgybWludGVybmV0G1swbSAgICAgICAbWzBtCg==
+PINKVIN_LOGO_B64
+  cat > /usr/local/share/pinkvin/fastfetch/config.jsonc <<'PINKVIN_FF_CONFIG'
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "file-raw",
+    "source": "~/.config/fastfetch/logo.txt",
+    "padding": { "top": 1, "right": 3 }
+  },
+  "display": {
+    "color": { "keys": "38;2;255;123;172" }
+  },
+  "modules": [
+    "title", "separator", "os", "host", "kernel", "uptime", "packages",
+    "shell", "terminal", "cpu", "memory", "disk", "locale", "colors"
+  ]
+}
+PINKVIN_FF_CONFIG
 fi
 
 # Prompt a fastfetch pre pouzivatela pinkvin a volitelne dalsich.
@@ -157,6 +222,9 @@ setup_user() {
     printf '\n# pinK.vin prompt\n[ -r /usr/local/share/pinkvin/prompt.sh ] && . /usr/local/share/pinkvin/prompt.sh\n' >> "$home_dir/.bashrc"
   fi
   mkdir -p "$home_dir/.config"
+  mkdir -p "$home_dir/.config/fastfetch"
+  [ -e "$home_dir/.config/fastfetch/logo.txt" ] || cp /usr/local/share/pinkvin/fastfetch/logo.txt "$home_dir/.config/fastfetch/logo.txt"
+  [ -e "$home_dir/.config/fastfetch/config.jsonc" ] || cp /usr/local/share/pinkvin/fastfetch/config.jsonc "$home_dir/.config/fastfetch/config.jsonc"
   if [ ! -e "$home_dir/.config/login-status.sh" ]; then
     cat > "$home_dir/.config/login-status.sh" <<'EOF'
 #!/bin/sh

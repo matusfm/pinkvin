@@ -13,7 +13,7 @@
     {
       "download_url": "https://files.kacmar.online/pinkvin/pinkvin-0.5-debian-install.sh",
       "file": "pinkvin-0.5-debian-install.sh",
-      "sha256": "4976d6d9d6ed5e197253f3c152a78a6f7a483b4b9f65d797d210a27308cb4eb4",
+      "sha256": "73ca3535e755759a97c0d7b51ade84230005afa2d777cdc1cc095df5107a57f2",
       "sha256_url": "https://files.kacmar.online/pinkvin/pinkvin-0.5-debian-install.sh.sha256",
       "size_bytes": 7114
     },
@@ -37,7 +37,7 @@
     "boot, network and SSH untouched",
     "idempotent install script"
   ],
-  "download_sha256": "4976d6d9d6ed5e197253f3c152a78a6f7a483b4b9f65d797d210a27308cb4eb4",
+  "download_sha256": "73ca3535e755759a97c0d7b51ade84230005afa2d777cdc1cc095df5107a57f2",
   "download_size_bytes": 7114,
   "download_url": "https://files.kacmar.online/pinkvin/pinkvin-0.5-debian-install.sh",
   "downloadable_iso": false,

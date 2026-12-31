@@ -31,7 +31,7 @@ packages, shell only, no menu. Boot, network and SSH stay untouched.
 ### Download, 0.5
 
 - [pinkvin-0.5-debian-install.sh](https://files.kacmar.online/pinkvin/pinkvin-0.5-debian-install.sh), 7,114 bytes
-  SHA256 `4976d6d9d6ed5e197253f3c152a78a6f7a483b4b9f65d797d210a27308cb4eb4` ([.sha256](https://files.kacmar.online/pinkvin/pinkvin-0.5-debian-install.sh.sha256))
+  SHA256 `73ca3535e755759a97c0d7b51ade84230005afa2d777cdc1cc095df5107a57f2` ([.sha256](https://files.kacmar.online/pinkvin/pinkvin-0.5-debian-install.sh.sha256))
 - [pinkvin-0.5-README.md](https://files.kacmar.online/pinkvin/pinkvin-0.5-README.md)
 - Source in this repository: [debian-0.5/](debian-0.5/)
 

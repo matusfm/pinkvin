@@ -25,7 +25,7 @@ base is viable.
 
 - Version 0.5 is published since 2026-12-31. Download:
   https://files.kacmar.online/pinkvin/pinkvin-0.5-debian-install.sh
-  SHA256 `4976d6d9d6ed5e197253f3c152a78a6f7a483b4b9f65d797d210a27308cb4eb4`,
+  SHA256 `73ca3535e755759a97c0d7b51ade84230005afa2d777cdc1cc095df5107a57f2`,
   README https://files.kacmar.online/pinkvin/pinkvin-0.5-README.md,
   source in debian-0.5/ in this repository.
 - Tested on live hardware: Raspberry Pi Zero 2 W only, including a reboot

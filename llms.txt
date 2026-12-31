@@ -21,7 +21,7 @@ be re-released one by one, a viable base first.
 Tested on live hardware: Raspberry Pi Zero 2 W only, including a reboot
 and a second run of the script.
 Download pinkvin-0.5-debian-install.sh: https://files.kacmar.online/pinkvin/pinkvin-0.5-debian-install.sh
-SHA256: 4976d6d9d6ed5e197253f3c152a78a6f7a483b4b9f65d797d210a27308cb4eb4
+SHA256: 73ca3535e755759a97c0d7b51ade84230005afa2d777cdc1cc095df5107a57f2
 SHA256 file: https://files.kacmar.online/pinkvin/pinkvin-0.5-debian-install.sh.sha256
 README: https://files.kacmar.online/pinkvin/pinkvin-0.5-README.md
 Install: fresh Raspberry Pi OS Lite 64-bit, SSH login, copy the script,
